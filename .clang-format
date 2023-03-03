@@ -1,0 +1,52 @@
+AlignAfterOpenBracket: true
+AlignConsecutiveMacros: true
+AlignEscapedNewlines: Left
+AllowAllArgumentsOnNextLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: false
+AlwaysBreakAfterReturnType: TopLevel
+BasedOnStyle: LLVM
+BraceWrapping:
+  AfterControlStatement: false
+  AfterEnum: false
+  AfterFunction: true
+  AfterStruct: false
+  BeforeElse: false
+  SplitEmptyFunction: true
+BreakBeforeBraces: Custom
+BreakStringLiterals: false
+ColumnLimit: 80
+ContinuationIndentWidth: 3
+Cpp11BracedListStyle: false
+ForEachMacros: ['wl_array_for_each']
+IndentWidth: 3
+MaxEmptyLinesToKeep: 2
+PenaltyBreakBeforeFirstCallParameter: 1
+PenaltyExcessCharacter: 100
+SeparateDefinitionBlocks: Leave
+SpaceAfterCStyleCast: true
+SpaceBeforeCpp11BracedList: true
+SpaceBeforeCtorInitializerColon: false
+
+IncludeBlocks: Regroup
+# the priorities are in negative numbers because the self-headers (e.g. foo.h
+# is the self-header of foo.c) are given a priority of 0 automatically, but
+# many self-headers in this repo expect other headers to be included _before_
+# themselves
+IncludeCategories:
+  # let's make sure that platform-specific headers are first included
+  # (otherwise glad.h will include them first with a LEAN_AND_MEAN define...)
+  - Regex:           '(unistd|windows)\.h'
+    Priority:        0
+    SortPriority:    0
+  # ...then make sure that GLAD is included before other headers like <GL/gl.h>
+  - Regex:           'glad\/.*'
+    Priority:        0
+    SortPriority:    1
+  # ...the system headers
+  - Regex:           '<.+>'
+    Priority:        2
+  # ...finally, the local headers
+  - Regex:           '".+"'
+    Priority:        3
