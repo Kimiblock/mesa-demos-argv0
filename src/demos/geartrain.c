@@ -959,14 +959,14 @@ reshape(int width, int height)
 static void
 init(void)
 {
-   GLfloat matShine = 20.00F;
-   const GLfloat light0Pos[4] = { 0.70F, 0.70F, 1.25F, 0.50F };
+   GLfloat matShine = 20.00f;
+   const GLfloat light0Pos[4] = { 0.70f, 0.70f, 1.25f, 0.50f };
    int i;
 
    glShadeModel(GL_FLAT);
    glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, 1);
 
-   glClearColor(background[0], background[1], background[2], 1.0F);
+   glClearColor(background[0], background[1], background[2], 1.0f);
    glClearIndex((GLfloat) 0.0);
 
    glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, matShine);

@@ -391,8 +391,9 @@ draw(void)
 
    glPushMatrix();
    calcposobs();
-   gluLookAt(obs[0], obs[1], obs[2], obs[0] + dir[0], obs[1] + dir[1],
-             obs[2] + dir[2], 0.0, 0.0, 1.0);
+   gluLookAt(obs[0], obs[1], obs[2],
+             obs[0] + dir[0], obs[1] + dir[1], obs[2] + dir[2],
+             0.0, 0.0, 1.0);
 
    if (dir[0] > 0) {
       offset = 8.0;

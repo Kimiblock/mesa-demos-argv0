@@ -33,10 +33,12 @@ static float TexRot[MAX_TEXTURES][3];
 static float TexPos[MAX_TEXTURES][3];
 static float TexAspect[MAX_TEXTURES];
 
-static const char *DefaultFiles[] = { DEMOS_DATA_DIR "arch.rgb",
-                                      DEMOS_DATA_DIR "reflect.rgb",
-                                      DEMOS_DATA_DIR "tree2.rgba",
-                                      DEMOS_DATA_DIR "tile.rgb" };
+static const char *DefaultFiles[] = {
+   DEMOS_DATA_DIR "arch.rgb",
+   DEMOS_DATA_DIR "reflect.rgb",
+   DEMOS_DATA_DIR "tree2.rgba",
+   DEMOS_DATA_DIR "tile.rgb",
+};
 
 
 #define NUM_FILTERS 6
@@ -49,7 +51,7 @@ static struct filter {
    { GL_NEAREST_MIPMAP_NEAREST, GL_NEAREST, "NearestMipmapNearest,Nearest" },
    { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR, "NearestMipmapNearest,Linear" },
    { GL_LINEAR_MIPMAP_NEAREST, GL_LINEAR, "LinearMipmapNearest,Linear" },
-   { GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR, "LinearMipmapLinear,Linear" }
+   { GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR, "LinearMipmapLinear,Linear" },
 };
 
 
@@ -82,19 +84,25 @@ DrawTextures(void)
 #if TEST_CLAMP
       glTexCoord2f(-0.5, -0.5);
       glVertex2f(-ar, -1.0);
+
       glTexCoord2f(1.5, -0.5);
       glVertex2f(ar, -1.0);
+
       glTexCoord2f(1.5, 1.5);
       glVertex2f(ar, 1.0);
+
       glTexCoord2f(-0.5, 1.5);
       glVertex2f(-ar, 1.0);
 #else
       glTexCoord2f(0.0, 0.0);
       glVertex2f(-ar, -1.0);
+
       glTexCoord2f(1.0, 0.0);
       glVertex2f(ar, -1.0);
+
       glTexCoord2f(1.0, 1.0);
       glVertex2f(ar, 1.0);
+
       glTexCoord2f(0.0, 1.0);
       glVertex2f(-ar, 1.0);
 #endif

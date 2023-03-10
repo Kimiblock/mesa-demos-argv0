@@ -220,17 +220,26 @@ DrawGears(void)
 static void
 DrawCube(void)
 {
-   static const GLfloat texcoords[4][2] = { { 0, 0 },
-                                            { 1, 0 },
-                                            { 1, 1 },
-                                            { 0, 1 } };
-   static const GLfloat vertices[4][2] = { { -1, -1 },
-                                           { 1, -1 },
-                                           { 1, 1 },
-                                           { -1, 1 } };
-   static const GLfloat xforms[6][4] = { { 0, 0, 1, 0 },   { 90, 0, 1, 0 },
-                                         { 180, 0, 1, 0 }, { 270, 0, 1, 0 },
-                                         { 90, 1, 0, 0 },  { -90, 1, 0, 0 } };
+   static const GLfloat texcoords[4][2] = {
+      { 0, 0 },
+      { 1, 0 },
+      { 1, 1 },
+      { 0, 1 },
+   };
+   static const GLfloat vertices[4][2] = {
+      { -1, -1 },
+      {  1, -1 },
+      {  1,  1 },
+      { -1,  1 },
+   };
+   static const GLfloat xforms[6][4] = {
+      { 0, 0, 1, 0 },
+      { 90, 0, 1, 0 },
+      { 180, 0, 1, 0 },
+      { 270, 0, 1, 0 },
+      { 90, 1, 0, 0 },
+      { -90, 1, 0, 0 },
+   };
    static const GLfloat mat[4] = { 1.0, 1.0, 0.5, 1.0 };
    GLint i, j;
 

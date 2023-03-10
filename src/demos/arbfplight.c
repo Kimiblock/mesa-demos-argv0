@@ -270,7 +270,6 @@ Init(void)
       "DP4 result.fogcoord, -pos, modelview[2]; \n"
 #endif
       "END\n";
-   ;
 
    if (!glutExtensionSupported("GL_ARB_vertex_program")) {
       printf("Sorry, this demo requires GL_ARB_vertex_program\n");
@@ -304,8 +303,8 @@ Init(void)
     */
    {
       GLdouble v[4];
-      glProgramLocalParameter4dARB(GL_FRAGMENT_PROGRAM_ARB, 8, 10.0, 20.0, 30.0,
-                                   40.0);
+      glProgramLocalParameter4dARB(GL_FRAGMENT_PROGRAM_ARB, 8,
+                                   10.0, 20.0, 30.0, 40.0);
       glGetProgramLocalParameterdvARB(GL_FRAGMENT_PROGRAM_ARB, 8, v);
       assert(v[0] == 10.0);
       assert(v[1] == 20.0);

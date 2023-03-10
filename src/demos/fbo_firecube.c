@@ -46,46 +46,51 @@
 
 #define TEXINTFORMAT GL_RGBA
 
-static GLuint texTypes[] = { GL_UNSIGNED_BYTE,
-                             GL_UNSIGNED_INT_8_8_8_8_REV,
-                             GL_UNSIGNED_SHORT_1_5_5_5_REV,
-                             GL_UNSIGNED_SHORT_4_4_4_4_REV,
-                             GL_UNSIGNED_INT_8_8_8_8,
-                             GL_UNSIGNED_SHORT_5_5_5_1,
-                             GL_UNSIGNED_SHORT_4_4_4_4,
-                             GL_UNSIGNED_INT_8_8_8_8_REV,
-                             GL_UNSIGNED_SHORT_1_5_5_5_REV,
-                             GL_UNSIGNED_SHORT_4_4_4_4_REV,
-                             GL_UNSIGNED_INT_8_8_8_8,
-                             GL_UNSIGNED_SHORT_5_5_5_1,
-                             GL_UNSIGNED_SHORT_4_4_4_4,
-                             GL_UNSIGNED_SHORT_5_6_5,
-                             GL_UNSIGNED_SHORT_5_6_5_REV,
-                             GL_UNSIGNED_SHORT_5_6_5,
-                             GL_UNSIGNED_SHORT_5_6_5_REV };
+static GLuint texTypes[] = {
+   GL_UNSIGNED_BYTE,
+   GL_UNSIGNED_INT_8_8_8_8_REV,
+   GL_UNSIGNED_SHORT_1_5_5_5_REV,
+   GL_UNSIGNED_SHORT_4_4_4_4_REV,
+   GL_UNSIGNED_INT_8_8_8_8,
+   GL_UNSIGNED_SHORT_5_5_5_1,
+   GL_UNSIGNED_SHORT_4_4_4_4,
+   GL_UNSIGNED_INT_8_8_8_8_REV,
+   GL_UNSIGNED_SHORT_1_5_5_5_REV,
+   GL_UNSIGNED_SHORT_4_4_4_4_REV,
+   GL_UNSIGNED_INT_8_8_8_8,
+   GL_UNSIGNED_SHORT_5_5_5_1,
+   GL_UNSIGNED_SHORT_4_4_4_4,
+   GL_UNSIGNED_SHORT_5_6_5,
+   GL_UNSIGNED_SHORT_5_6_5_REV,
+   GL_UNSIGNED_SHORT_5_6_5,
+   GL_UNSIGNED_SHORT_5_6_5_REV,
+};
 
-static GLuint texFormats[] = { GL_RGBA, GL_RGBA, GL_RGBA, GL_RGBA, GL_RGBA,
-                               GL_RGBA, GL_RGBA, GL_BGRA, GL_BGRA, GL_BGRA,
-                               GL_BGRA, GL_BGRA, GL_BGRA, GL_RGB,  GL_RGB,
-                               GL_BGR,  GL_BGR };
+static GLuint texFormats[] = {
+   GL_RGBA, GL_RGBA, GL_RGBA, GL_RGBA, GL_RGBA, GL_RGBA,
+   GL_RGBA, GL_BGRA, GL_BGRA, GL_BGRA, GL_BGRA, GL_BGRA,
+   GL_BGRA, GL_RGB,  GL_RGB,  GL_BGR,  GL_BGR,
+};
 
-static const char *texNames[] = { "GL_RGBA GL_UNSIGNED_BYTE",
-                                  "GL_RGBA GL_UNSIGNED_INT_8_8_8_8_REV",
-                                  "GL_RGBA GL_UNSIGNED_SHORT_1_5_5_5_REV",
-                                  "GL_RGBA GL_UNSIGNED_SHORT_4_4_4_4_REV",
-                                  "GL_RGBA GL_UNSIGNED_INT_8_8_8_8",
-                                  "GL_RGBA GL_UNSIGNED_INT_5_5_5_1",
-                                  "GL_RGBA GL_UNSIGNED_INT_4_4_4_4",
-                                  "GL_BGRA GL_UNSIGNED_INT_8_8_8_8_REV",
-                                  "GL_BGRA GL_UNSIGNED_SHORT_1_5_5_5_REV",
-                                  "GL_BGRA GL_UNSIGNED_SHORT_4_4_4_4_REV",
-                                  "GL_BGRA GL_UNSIGNED_INT_8_8_8_8",
-                                  "GL_BGRA GL_UNSIGNED_INT_5_5_5_1",
-                                  "GL_BGRA GL_UNSIGNED_INT_4_4_4_4",
-                                  "GL_RGB GL_UNSIGNED_INT_5_6_5",
-                                  "GL_RGB GL_UNSIGNED_INT_5_6_5_REV",
-                                  "GL_BGR GL_UNSIGNED_INT_5_6_5",
-                                  "GL_BGR GL_UNSIGNED_INT_5_6_5_REV" };
+static const char *texNames[] = {
+   "GL_RGBA GL_UNSIGNED_BYTE",
+   "GL_RGBA GL_UNSIGNED_INT_8_8_8_8_REV",
+   "GL_RGBA GL_UNSIGNED_SHORT_1_5_5_5_REV",
+   "GL_RGBA GL_UNSIGNED_SHORT_4_4_4_4_REV",
+   "GL_RGBA GL_UNSIGNED_INT_8_8_8_8",
+   "GL_RGBA GL_UNSIGNED_INT_5_5_5_1",
+   "GL_RGBA GL_UNSIGNED_INT_4_4_4_4",
+   "GL_BGRA GL_UNSIGNED_INT_8_8_8_8_REV",
+   "GL_BGRA GL_UNSIGNED_SHORT_1_5_5_5_REV",
+   "GL_BGRA GL_UNSIGNED_SHORT_4_4_4_4_REV",
+   "GL_BGRA GL_UNSIGNED_INT_8_8_8_8",
+   "GL_BGRA GL_UNSIGNED_INT_5_5_5_1",
+   "GL_BGRA GL_UNSIGNED_INT_4_4_4_4",
+   "GL_RGB GL_UNSIGNED_INT_5_6_5",
+   "GL_RGB GL_UNSIGNED_INT_5_6_5_REV",
+   "GL_BGR GL_UNSIGNED_INT_5_6_5",
+   "GL_BGR GL_UNSIGNED_INT_5_6_5_REV",
+};
 
 
 #ifndef M_PI
@@ -208,13 +213,18 @@ static float blu2[3] = { 1.0, 1.0, 0.0 };
 
 static float fogcolor[4] = { 1.0, 1.0, 1.0, 1.0 };
 
-static float q[4][3] = { { -DIMP, 0.0, -DIMP },
-                         { DIMP, 0.0, -DIMP },
-                         { DIMP, 0.0, DIMP },
-                         { -DIMP, 0.0, DIMP } };
+static float q[4][3] = {
+   { -DIMP, 0.0, -DIMP },
+   {  DIMP, 0.0, -DIMP },
+   {  DIMP, 0.0,  DIMP },
+   { -DIMP, 0.0,  DIMP },
+};
 
 static float qt[4][2] = {
-   { -DIMTP, -DIMTP }, { DIMTP, -DIMTP }, { DIMTP, DIMTP }, { -DIMTP, DIMTP }
+   { -DIMTP, -DIMTP },
+   {  DIMTP, -DIMTP },
+   {  DIMTP,  DIMTP },
+   { -DIMTP,  DIMTP },
 };
 
 static int np;
@@ -768,17 +778,26 @@ init_fire(int ac, char *av[])
 static void
 DrawCube(void)
 {
-   static const GLfloat texcoords[4][2] = { { 0, 0 },
-                                            { 1, 0 },
-                                            { 1, 1 },
-                                            { 0, 1 } };
-   static const GLfloat vertices[4][2] = { { -1, -1 },
-                                           { 1, -1 },
-                                           { 1, 1 },
-                                           { -1, 1 } };
-   static const GLfloat xforms[6][4] = { { 0, 0, 1, 0 },   { 90, 0, 1, 0 },
-                                         { 180, 0, 1, 0 }, { 270, 0, 1, 0 },
-                                         { 90, 1, 0, 0 },  { -90, 1, 0, 0 } };
+   static const GLfloat texcoords[4][2] = {
+      { 0, 0 },
+      { 1, 0 },
+      { 1, 1 },
+      { 0, 1 },
+   };
+   static const GLfloat vertices[4][2] = {
+      { -1, -1 },
+      {  1, -1 },
+      {  1,  1 },
+      { -1,  1 },
+   };
+   static const GLfloat xforms[6][4] = {
+      {   0, 0, 1, 0 },
+      {  90, 0, 1, 0 },
+      { 180, 0, 1, 0 },
+      { 270, 0, 1, 0 },
+      {  90, 1, 0, 0 },
+      { -90, 1, 0, 0 },
+   };
    static const GLfloat mat[4] = { 1.0, 1.0, 0.5, 1.0 };
    GLint i, j;
 
@@ -908,9 +927,11 @@ reshape(int width, int height)
 static void
 init_fbotexture(void)
 {
-   static const GLenum depthFormats[] = { GL_DEPTH_COMPONENT,
-                                          GL_DEPTH_COMPONENT16,
-                                          GL_DEPTH_COMPONENT32 };
+   static const GLenum depthFormats[] = {
+      GL_DEPTH_COMPONENT,
+      GL_DEPTH_COMPONENT16,
+      GL_DEPTH_COMPONENT32,
+   };
    static int numDepthFormats = sizeof(depthFormats) / sizeof(depthFormats[0]);
    GLint i;
    GLenum stat;

@@ -13,7 +13,6 @@
 
 #if defined(WIN32) || defined(_WIN32)
 #include <windows.h>
-
 #include <mmsystem.h>
 #endif
 
@@ -84,9 +83,17 @@ initlight(void)
 static void
 initdlists(void)
 {
-   static int slicetable[MAX_LOD][2] = { { 21, 10 }, { 18, 9 }, { 15, 8 },
-                                         { 12, 7 },  { 9, 6 },  { 7, 5 },
-                                         { 5, 4 },   { 4, 3 },  { 3, 2 } };
+   static int slicetable[MAX_LOD][2] = {
+      { 21, 10 },
+      { 18, 9 },
+      { 15, 8 },
+      { 12, 7 },
+      { 9, 6 },
+      { 7, 5 },
+      { 5, 4 },
+      { 4, 3 },
+      { 3, 2 },
+   };
    GLUquadricObj *obj;
    int i, xslices, yslices;
 

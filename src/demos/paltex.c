@@ -36,10 +36,13 @@ Display(void)
    glBegin(GL_POLYGON);
    glColor3f(1.0, 0.0, 0.2);
    glVertex2f(-1.5, -1.0);
+
    glColor3f(1.0, 0.0, 0.2);
    glVertex2f(1.5, -1.0);
+
    glColor3f(0.0, 0.0, 1.0);
    glVertex2f(1.5, 1.0);
+
    glColor3f(0.0, 0.0, 1.0);
    glVertex2f(-1.5, 1.0);
    glEnd();
@@ -51,10 +54,13 @@ Display(void)
    glBegin(GL_POLYGON);
    glTexCoord2f(0, 1);
    glVertex2f(-1, -0.5);
+
    glTexCoord2f(1, 1);
    glVertex2f(1, -0.5);
+
    glTexCoord2f(1, 0);
    glVertex2f(1, 0.5);
+
    glTexCoord2f(0, 0);
    glVertex2f(-1, 0.5);
    glEnd();

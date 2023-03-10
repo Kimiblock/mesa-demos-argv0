@@ -132,8 +132,9 @@ FillWaves(GLubyte *b)
 typedef void (*FillFunc)(GLubyte *b);
 
 
-static FillFunc Funcs[] = { FillRandomPixels, FillRandomRects, FillWipe,
-                            FillMoire, FillWaves };
+static FillFunc Funcs[] = {
+   FillRandomPixels, FillRandomRects, FillWipe, FillMoire, FillWaves,
+};
 
 #define NUM_MODES (sizeof(Funcs) / sizeof(Funcs[0]))
 

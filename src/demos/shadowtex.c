@@ -98,12 +98,14 @@ static GLboolean HaveEXTshadowFuncs = GL_FALSE;
 static GLboolean HaveShadowAmbient = GL_FALSE;
 
 static GLint Operator = 0;
-static const GLenum OperatorFunc[8] = { GL_LEQUAL,  GL_LESS,  GL_GEQUAL,
-                                        GL_GREATER, GL_EQUAL, GL_NOTEQUAL,
-                                        GL_ALWAYS,  GL_NEVER };
-static const char *OperatorName[8] = { "GL_LEQUAL",  "GL_LESS",  "GL_GEQUAL",
-                                       "GL_GREATER", "GL_EQUAL", "GL_NOTEQUAL",
-                                       "GL_ALWAYS",  "GL_NEVER" };
+static const GLenum OperatorFunc[8] = {
+   GL_LEQUAL, GL_LESS,     GL_GEQUAL, GL_GREATER,
+   GL_EQUAL,  GL_NOTEQUAL, GL_ALWAYS, GL_NEVER,
+};
+static const char *OperatorName[8] = {
+   "GL_LEQUAL", "GL_LESS",     "GL_GEQUAL", "GL_GREATER",
+   "GL_EQUAL",  "GL_NOTEQUAL", "GL_ALWAYS", "GL_NEVER",
+};
 
 
 static GLuint DisplayMode;
@@ -272,8 +274,11 @@ MakeShadowMatrix(const GLfloat lightPos[4], const GLfloat spotDir[3],
    glMatrixMode(GL_MODELVIEW);
    glPushMatrix();
    glLoadIdentity();
-   gluLookAt(lightPos[0], lightPos[1], lightPos[2], lightPos[0] + spotDir[0],
-             lightPos[1] + spotDir[1], lightPos[2] + spotDir[2], 0.0, 1.0, 0.0);
+   gluLookAt(lightPos[0], lightPos[1], lightPos[2],
+             lightPos[0] + spotDir[0],
+             lightPos[1] + spotDir[1],
+             lightPos[2] + spotDir[2],
+             0.0, 1.0, 0.0);
    glGetFloatv(GL_MODELVIEW_MATRIX, lightModelview);
    glPopMatrix();
 }
@@ -286,8 +291,10 @@ static void
 SetShadowTextureMatrix(void)
 {
    static const GLfloat biasMatrix[16] = {
-      0.5, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0,
-      0.0, 0.0, 0.5, 0.0, 0.5, 0.5, 0.5, 1.0,
+      0.5, 0.0, 0.0, 0.0,
+      0.0, 0.5, 0.0, 0.0,
+      0.0, 0.0, 0.5, 0.0,
+      0.5, 0.5, 0.5, 1.0,
    };
 
    glMatrixMode(GL_TEXTURE);
@@ -338,7 +345,8 @@ EnableDistanceTexgen(const GLfloat lightPos[4], const GLfloat lightDir[3],
    GLfloat sPlane[4];
    GLfloat nearPoint[3];
 
-   m = sqrt(lightDir[0] * lightDir[0] + lightDir[1] * lightDir[1] +
+   m = sqrt(lightDir[0] * lightDir[0] +
+            lightDir[1] * lightDir[1] +
             lightDir[2] * lightDir[2]);
 
    d = lightFar - lightNear;
@@ -353,7 +361,8 @@ EnableDistanceTexgen(const GLfloat lightPos[4], const GLfloat lightDir[3],
    sPlane[0] = lightDir[0] / d / m;
    sPlane[1] = lightDir[1] / d / m;
    sPlane[2] = lightDir[2] / d / m;
-   sPlane[3] = -(sPlane[0] * nearPoint[0] + sPlane[1] * nearPoint[1] +
+   sPlane[3] = -(sPlane[0] * nearPoint[0] +
+                 sPlane[1] * nearPoint[1] +
                  sPlane[2] * nearPoint[2]);
 
    glTexGenfv(GL_S, GL_EYE_PLANE, sPlane);
@@ -522,10 +531,13 @@ ShowShadowMap(void)
    glBegin(GL_POLYGON);
    glTexCoord2f(0, 0);
    glVertex2f(0, 0);
+
    glTexCoord2f(1, 0);
    glVertex2f(ShadowTexWidth, 0);
+
    glTexCoord2f(1, 1);
    glVertex2f(ShadowTexWidth, ShadowTexHeight);
+
    glTexCoord2f(0, 1);
    glVertex2f(0, ShadowTexHeight);
    glEnd();

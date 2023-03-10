@@ -21,7 +21,7 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-#define DEG_TO_RAD(DEG) ((DEG) *M_PI / 180.0)
+#define DEG_TO_RAD(DEG) ((DEG) * M_PI / 180.0)
 
 #define TEXTURE_FILE DEMOS_DATA_DIR "reflect.rgb"
 
@@ -104,63 +104,68 @@ static ViewInfo View;
 static RenderInfo Render;
 
 #define NUM_ENGINES 3
-static Engine Engines[NUM_ENGINES] = { {
-                                          "V-6", 6, /* Pistons */
-                                          3,        /* Cranks */
-                                          90.0,     /* V_Angle */
-                                          0.5,      /* PistonRadius */
-                                          0.6,      /* PistonHeight */
-                                          0.1,      /* WristPinRadius */
-                                          0.5,      /* Throw */
-                                          0.2,      /* CrankPlateThickness */
-                                          0.25,     /* CrankPinRadius */
-                                          0.3,      /* CrankJournalRadius */
-                                          0.4,      /* CrankJournalLength */
-                                          1.5,      /* ConnectingRodLength */
-                                          0.1,      /* ConnectingRodThickness */
-                                          0,        /* CrankList */
-                                          0,        /* ConnRodList */
-                                          0,        /* PistonList */
-                                          0         /* BlockList */
-                                       },
-                                       {
-                                          "Inline-4", 4, /* Pistons */
-                                          4,             /* Cranks */
-                                          0.0,           /* V_Angle */
-                                          0.5,           /* PistonRadius */
-                                          0.6,           /* PistonHeight */
-                                          0.1,           /* WristPinRadius */
-                                          0.5,           /* Throw */
-                                          0.2,  /* CrankPlateThickness */
-                                          0.25, /* CrankPinRadius */
-                                          0.3,  /* CrankJournalRadius */
-                                          0.4,  /* CrankJournalLength */
-                                          1.5,  /* ConnectingRodLength */
-                                          0.1,  /* ConnectingRodThickness */
-                                          0,    /* CrankList */
-                                          0,    /* ConnRodList */
-                                          0,    /* PistonList */
-                                          0     /* BlockList */
-                                       },
-                                       {
-                                          "Boxer-6", 6, /* Pistons */
-                                          3,            /* Cranks */
-                                          180.0,        /* V_Angle */
-                                          0.5,          /* PistonRadius */
-                                          0.6,          /* PistonHeight */
-                                          0.1,          /* WristPinRadius */
-                                          0.5,          /* Throw */
-                                          0.2,  /* CrankPlateThickness */
-                                          0.25, /* CrankPinRadius */
-                                          0.3,  /* CrankJournalRadius */
-                                          0.4,  /* CrankJournalLength */
-                                          1.5,  /* ConnectingRodLength */
-                                          0.1,  /* ConnectingRodThickness */
-                                          0,    /* CrankList */
-                                          0,    /* ConnRodList */
-                                          0,    /* PistonList */
-                                          0     /* BlockList */
-                                       } };
+static Engine Engines[NUM_ENGINES] = {
+   {
+      "V-6",
+      6,        /* Pistons */
+      3,        /* Cranks */
+      90.0,     /* V_Angle */
+      0.5,      /* PistonRadius */
+      0.6,      /* PistonHeight */
+      0.1,      /* WristPinRadius */
+      0.5,      /* Throw */
+      0.2,      /* CrankPlateThickness */
+      0.25,     /* CrankPinRadius */
+      0.3,      /* CrankJournalRadius */
+      0.4,      /* CrankJournalLength */
+      1.5,      /* ConnectingRodLength */
+      0.1,      /* ConnectingRodThickness */
+      0,        /* CrankList */
+      0,        /* ConnRodList */
+      0,        /* PistonList */
+      0,        /* BlockList */
+   },
+   {
+      "Inline-4",
+      4,             /* Pistons */
+      4,             /* Cranks */
+      0.0,           /* V_Angle */
+      0.5,           /* PistonRadius */
+      0.6,           /* PistonHeight */
+      0.1,           /* WristPinRadius */
+      0.5,           /* Throw */
+      0.2,           /* CrankPlateThickness */
+      0.25,          /* CrankPinRadius */
+      0.3,           /* CrankJournalRadius */
+      0.4,           /* CrankJournalLength */
+      1.5,           /* ConnectingRodLength */
+      0.1,           /* ConnectingRodThickness */
+      0,             /* CrankList */
+      0,             /* ConnRodList */
+      0,             /* PistonList */
+      0,             /* BlockList */
+   },
+   {
+      "Boxer-6",
+      6,            /* Pistons */
+      3,            /* Cranks */
+      180.0,        /* V_Angle */
+      0.5,          /* PistonRadius */
+      0.6,          /* PistonHeight */
+      0.1,          /* WristPinRadius */
+      0.5,          /* Throw */
+      0.2,          /* CrankPlateThickness */
+      0.25,         /* CrankPinRadius */
+      0.3,          /* CrankJournalRadius */
+      0.4,          /* CrankJournalLength */
+      1.5,          /* ConnectingRodLength */
+      0.1,          /* ConnectingRodThickness */
+      0,            /* CrankList */
+      0,            /* ConnRodList */
+      0,            /* PistonList */
+      0,            /* BlockList */
+   },
+};
 
 static int CurEngine = 0;
 
@@ -232,7 +237,8 @@ SetRenderState(RenderMode mode)
       glEnable(GL_TEXTURE_GEN_T);
       glLightModelfv(GL_LIGHT_MODEL_AMBIENT, gray4);
       break;
-   default:;
+   default:
+      break;
    }
 }
 
@@ -557,7 +563,7 @@ SquareWithHole(float squareSize, float holeRadius)
    for (i = 0; i <= 360; i += 5) {
       const float x1 = holeRadius * cos(DEG_TO_RAD(i));
       const float y1 = holeRadius * sin(DEG_TO_RAD(i));
-      float x2 = 0.0F, y2 = 0.0F;
+      float x2 = 0.0f, y2 = 0.0f;
       if (i > 315 || i <= 45) {
          x2 = squareSize;
          y2 = squareSize * tan(DEG_TO_RAD(i));
@@ -1149,16 +1155,18 @@ typedef struct {
    void (*Function)(void);
 } MenuInfo;
 
-static const MenuInfo MenuItems[] = { { "Animation", 'a', OptAnimation },
-                                      { "Change Engine", 'e', OptChangeEngine },
-                                      { "Rendering Style", 'm', OptRenderMode },
-                                      { "Display Lists", 'd', OptDisplayLists },
-                                      { "Show Block", 'b', OptShowBlock },
-                                      { "Show Info", 'i', OptShowInfo },
-                                      { "Show Box", 'x', OptShowBox },
-                                      { "Exit", 27, OptExit },
-                                      { NULL, 'r', OptRotate },
-                                      { NULL, 0, NULL } };
+static const MenuInfo MenuItems[] = {
+   { "Animation", 'a', OptAnimation },
+   { "Change Engine", 'e', OptChangeEngine },
+   { "Rendering Style", 'm', OptRenderMode },
+   { "Display Lists", 'd', OptDisplayLists },
+   { "Show Block", 'b', OptShowBlock },
+   { "Show Info", 'i', OptShowInfo },
+   { "Show Box", 'x', OptShowBox },
+   { "Exit", 27, OptExit },
+   { NULL, 'r', OptRotate },
+   { NULL, 0, NULL },
+};
 
 
 /**

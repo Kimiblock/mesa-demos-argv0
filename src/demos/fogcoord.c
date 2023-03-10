@@ -74,7 +74,9 @@ PrintInfo(void)
    PrintString(s);
 
    sprintf(s, "Arrays(a): %s  glFogCoord(c): %s  EyeZ(z/z): %g",
-           (Arrays ? "Yes" : "No"), (fogCoord ? "Yes" : "No"), camz);
+           (Arrays ? "Yes" : "No"),
+           (fogCoord ? "Yes" : "No"),
+           camz);
    glWindowPos2iARB(5, 5);
    PrintString(s);
 }
@@ -257,12 +259,15 @@ Display(void)
       glFogCoordf_ext(DEPTH);
       glTexCoord2f(0.0f, 0.0f);
       glVertex3f(-1.0f, -1.0f, -DEPTH);
+
       glFogCoordf_ext(DEPTH);
       glTexCoord2f(1.0f, 0.0f);
       glVertex3f(1.0f, -1.0f, -DEPTH);
+
       glFogCoordf_ext(DEPTH);
       glTexCoord2f(1.0f, 1.0f);
       glVertex3f(1.0f, 1.0f, -DEPTH);
+
       glFogCoordf_ext(DEPTH);
       glTexCoord2f(0.0f, 1.0f);
       glVertex3f(-1.0f, 1.0f, -DEPTH);
@@ -273,12 +278,15 @@ Display(void)
       glFogCoordf_ext(DEPTH);
       glTexCoord2f(0.0f, 0.0f);
       glVertex3f(-1.0f, -1.0f, -DEPTH);
+
       glFogCoordf_ext(DEPTH);
       glTexCoord2f(1.0f, 0.0f);
       glVertex3f(1.0f, -1.0f, -DEPTH);
+
       glFogCoordf_ext(0.0f);
       glTexCoord2f(1.0f, DEPTH);
       glVertex3f(1.0f, -1.0f, 0.0);
+
       glFogCoordf_ext(0.0f);
       glTexCoord2f(0.0f, DEPTH);
       glVertex3f(-1.0f, -1.0f, 0.0);
@@ -289,12 +297,15 @@ Display(void)
       glFogCoordf_ext(DEPTH);
       glTexCoord2f(1.0f, 0.0f);
       glVertex3f(-1.0f, 1.0f, -DEPTH);
+
       glFogCoordf_ext(DEPTH);
       glTexCoord2f(0.0f, 0.0f);
       glVertex3f(1.0f, 1.0f, -DEPTH);
+
       glFogCoordf_ext(0.0f);
       glTexCoord2f(0.0f, DEPTH);
       glVertex3f(1.0f, 1.0f, 0.0);
+
       glFogCoordf_ext(0.0f);
       glTexCoord2f(1.0f, DEPTH);
       glVertex3f(-1.0f, 1.0f, 0.0);
@@ -305,12 +316,15 @@ Display(void)
       glFogCoordf_ext(0.0f);
       glTexCoord2f(0.0f, 1.0f);
       glVertex3f(1.0f, -1.0f, 0.0);
+
       glFogCoordf_ext(0.0f);
       glTexCoord2f(0.0f, 0.0f);
       glVertex3f(1.0f, 1.0f, 0.0);
+
       glFogCoordf_ext(DEPTH);
       glTexCoord2f(DEPTH, 0.0f);
       glVertex3f(1.0f, 1.0f, -DEPTH);
+
       glFogCoordf_ext(DEPTH);
       glTexCoord2f(DEPTH, 1.0f);
       glVertex3f(1.0f, -1.0f, -DEPTH);
@@ -321,12 +335,15 @@ Display(void)
       glFogCoordf_ext(0.0f);
       glTexCoord2f(0.0f, 0.0f);
       glVertex3f(-1.0f, -1.0f, 0.0);
+
       glFogCoordf_ext(0.0f);
       glTexCoord2f(0.0f, 1.0f);
       glVertex3f(-1.0f, 1.0f, 0.0);
+
       glFogCoordf_ext(DEPTH);
       glTexCoord2f(DEPTH, 1.0f);
       glVertex3f(-1.0f, 1.0f, -DEPTH);
+
       glFogCoordf_ext(DEPTH);
       glTexCoord2f(DEPTH, 0.0f);
       glVertex3f(-1.0f, -1.0f, -DEPTH);
@@ -427,8 +444,14 @@ static void
 Init(void)
 {
    static const GLubyte teximage[2][2][4] = {
-      { { 255, 255, 255, 255 }, { 128, 128, 128, 255 } },
-      { { 128, 128, 128, 255 }, { 255, 255, 255, 255 } }
+      {
+         { 255, 255, 255, 255 },
+         { 128, 128, 128, 255 },
+      },
+      {
+         { 128, 128, 128, 255 },
+         { 255, 255, 255, 255 },
+      },
    };
 
    printf("GL_RENDERER = %s\n", (char *) glGetString(GL_RENDERER));

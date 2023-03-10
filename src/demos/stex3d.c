@@ -468,9 +468,11 @@ SpecialKey(int k, int x, int y)
 static void
 KeyHandler(unsigned char key, int x, int y)
 {
-   static const char *mode[] = { "glTexCoord3f (no texgen)",
-                                 "texgen fixed to object coords",
-                                 "texgen fixed to eye coords" };
+   static const char *mode[] = {
+      "glTexCoord3f (no texgen)",
+      "texgen fixed to object coords",
+      "texgen fixed to eye coords",
+   };
    (void) x;
    (void) y;
    switch (key) {

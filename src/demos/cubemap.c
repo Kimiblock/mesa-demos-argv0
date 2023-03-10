@@ -68,10 +68,12 @@ static GLint Frames = 0;
 static struct {
    GLenum mode;
    const char *name;
-} ClampModes[] = { { GL_CLAMP_TO_EDGE, "GL_CLAMP_TO_EDGE" },
-                   { GL_CLAMP_TO_BORDER, "GL_CLAMP_TO_BORDER" },
-                   { GL_CLAMP, "GL_CLAMP" },
-                   { GL_REPEAT, "GL_REPEAT" } };
+} ClampModes[] = {
+   { GL_CLAMP_TO_EDGE, "GL_CLAMP_TO_EDGE" },
+   { GL_CLAMP_TO_BORDER, "GL_CLAMP_TO_BORDER" },
+   { GL_CLAMP, "GL_CLAMP" },
+   { GL_REPEAT, "GL_REPEAT" },
+};
 
 #define NUM_CLAMP_MODES (sizeof(ClampModes) / sizeof(ClampModes[0]))
 
@@ -79,27 +81,28 @@ static struct {
 static struct {
    GLenum mag_mode, min_mode;
    const char *name;
-} FilterModes[] = { { GL_NEAREST, GL_NEAREST, "GL_NEAREST, GL_NEAREST" },
-                    { GL_NEAREST, GL_LINEAR, "GL_NEAREST, GL_LINEAR" },
-                    { GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST,
-                      "GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST" },
-                    { GL_NEAREST, GL_NEAREST_MIPMAP_LINEAR,
-                      "GL_NEAREST, GL_NEAREST_MIPMAP_LINEAR" },
-                    { GL_NEAREST, GL_LINEAR_MIPMAP_NEAREST,
-                      "GL_NEAREST, GL_LINEAR_MIPMAP_NEAREST" },
-                    { GL_NEAREST, GL_LINEAR_MIPMAP_LINEAR,
-                      "GL_NEAREST, GL_LINEAR_MIPMAP_LINEAR" },
+} FilterModes[] = {
+   { GL_NEAREST, GL_NEAREST, "GL_NEAREST, GL_NEAREST" },
+   { GL_NEAREST, GL_LINEAR, "GL_NEAREST, GL_LINEAR" },
+   { GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST,
+     "GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST" },
+   { GL_NEAREST, GL_NEAREST_MIPMAP_LINEAR,
+     "GL_NEAREST, GL_NEAREST_MIPMAP_LINEAR" },
+   { GL_NEAREST, GL_LINEAR_MIPMAP_NEAREST,
+     "GL_NEAREST, GL_LINEAR_MIPMAP_NEAREST" },
+   { GL_NEAREST, GL_LINEAR_MIPMAP_LINEAR,
+     "GL_NEAREST, GL_LINEAR_MIPMAP_LINEAR" },
 
-                    { GL_LINEAR, GL_NEAREST, "GL_LINEAR, GL_NEAREST" },
-                    { GL_LINEAR, GL_LINEAR, "GL_LINEAR, GL_LINEAR" },
-                    { GL_LINEAR, GL_NEAREST_MIPMAP_NEAREST,
-                      "GL_LINEAR, GL_NEAREST_MIPMAP_NEAREST" },
-                    { GL_LINEAR, GL_NEAREST_MIPMAP_LINEAR,
-                      "GL_LINEAR, GL_NEAREST_MIPMAP_LINEAR" },
-                    { GL_LINEAR, GL_LINEAR_MIPMAP_NEAREST,
-                      "GL_LINEAR, GL_LINEAR_MIPMAP_NEAREST" },
-                    { GL_LINEAR, GL_LINEAR_MIPMAP_LINEAR,
-                      "GL_LINEAR, GL_LINEAR_MIPMAP_LINEAR" } };
+   { GL_LINEAR, GL_NEAREST, "GL_LINEAR, GL_NEAREST" },
+   { GL_LINEAR, GL_LINEAR, "GL_LINEAR, GL_LINEAR" },
+   { GL_LINEAR, GL_NEAREST_MIPMAP_NEAREST,
+     "GL_LINEAR, GL_NEAREST_MIPMAP_NEAREST" },
+   { GL_LINEAR, GL_NEAREST_MIPMAP_LINEAR,
+     "GL_LINEAR, GL_NEAREST_MIPMAP_LINEAR" },
+   { GL_LINEAR, GL_LINEAR_MIPMAP_NEAREST,
+     "GL_LINEAR, GL_LINEAR_MIPMAP_NEAREST" },
+   { GL_LINEAR, GL_LINEAR_MIPMAP_LINEAR, "GL_LINEAR, GL_LINEAR_MIPMAP_LINEAR" },
+};
 
 #define NUM_FILTER_MODES (sizeof(FilterModes) / sizeof(FilterModes[0]))
 
@@ -111,174 +114,78 @@ static struct {
 
 static const GLfloat tex_coords[] = {
    /* +X side */
-   1.0,
-   -eps1,
-   -eps1,
-   1.0,
-   -eps1,
-   eps1,
-   1.0,
-   eps1,
-   eps1,
-   1.0,
-   eps1,
-   -eps1,
+   1.0, -eps1, -eps1,
+   1.0, -eps1,  eps1,
+   1.0,  eps1,  eps1,
+   1.0,  eps1, -eps1,
 
    /* -X side */
-   -1.0,
-   eps1,
-   -eps1,
-   -1.0,
-   eps1,
-   eps1,
-   -1.0,
-   -eps1,
-   eps1,
-   -1.0,
-   -eps1,
-   -eps1,
+   -1.0,  eps1, -eps1,
+   -1.0,  eps1,  eps1,
+   -1.0, -eps1,  eps1,
+   -1.0, -eps1, -eps1,
 
    /* +Y side */
-   -eps1,
-   1.0,
-   -eps1,
-   -eps1,
-   1.0,
-   eps1,
-   eps1,
-   1.0,
-   eps1,
-   eps1,
-   1.0,
-   -eps1,
+   -eps1, 1.0, -eps1,
+   -eps1, 1.0,  eps1,
+    eps1, 1.0,  eps1,
+    eps1, 1.0, -eps1,
 
    /* -Y side */
-   -eps1,
-   -1.0,
-   -eps1,
-   -eps1,
-   -1.0,
-   eps1,
-   eps1,
-   -1.0,
-   eps1,
-   eps1,
-   -1.0,
-   -eps1,
+   -eps1, -1.0, -eps1,
+   -eps1, -1.0,  eps1,
+    eps1, -1.0,  eps1,
+    eps1, -1.0, -eps1,
 
    /* +Z side */
-   eps1,
-   -eps1,
-   1.0,
-   -eps1,
-   -eps1,
-   1.0,
-   -eps1,
-   eps1,
-   1.0,
-   eps1,
-   eps1,
-   1.0,
+    eps1, -eps1, 1.0,
+   -eps1, -eps1, 1.0,
+   -eps1,  eps1, 1.0,
+    eps1,  eps1, 1.0,
 
    /* -Z side */
-   eps1,
-   eps1,
-   -1.0,
-   -eps1,
-   eps1,
-   -1.0,
-   -eps1,
-   -eps1,
-   -1.0,
-   eps1,
-   -eps1,
-   -1.0,
+    eps1,  eps1, -1.0,
+   -eps1,  eps1, -1.0,
+   -eps1, -eps1, -1.0,
+    eps1, -eps1, -1.0,
 };
 
 static const GLfloat vtx_coords[] = {
    /* +X side */
-   br,
-   -br,
-   -br,
-   br,
-   -br,
-   br,
-   br,
-   br,
-   br,
-   br,
-   br,
-   -br,
+   br, -br, -br,
+   br, -br,  br,
+   br,  br,  br,
+   br,  br, -br,
 
    /* -X side */
-   -br,
-   br,
-   -br,
-   -br,
-   br,
-   br,
-   -br,
-   -br,
-   br,
-   -br,
-   -br,
-   -br,
+   -br,  br, -br,
+   -br,  br,  br,
+   -br, -br,  br,
+   -br, -br, -br,
 
    /* +Y side */
-   -br,
-   br,
-   -br,
-   -br,
-   br,
-   br,
-   br,
-   br,
-   br,
-   br,
-   br,
-   -br,
+   -br, br, -br,
+   -br, br,  br,
+    br, br,  br,
+    br, br, -br,
 
    /* -Y side */
-   -br,
-   -br,
-   -br,
-   -br,
-   -br,
-   br,
-   br,
-   -br,
-   br,
-   br,
-   -br,
-   -br,
+   -br, -br, -br,
+   -br, -br,  br,
+    br, -br,  br,
+    br, -br, -br,
 
    /* +Z side */
-   br,
-   -br,
-   br,
-   -br,
-   -br,
-   br,
-   -br,
-   br,
-   br,
-   br,
-   br,
-   br,
+    br, -br, br,
+   -br, -br, br,
+   -br,  br, br,
+    br,  br, br,
 
    /* -Z side */
-   br,
-   br,
-   -br,
-   -br,
-   br,
-   -br,
-   -br,
-   -br,
-   -br,
-   br,
-   -br,
-   -br,
+    br,  br, -br,
+   -br,  br, -br,
+   -br, -br, -br,
+    br, -br, -br,
 };
 
 static void
@@ -526,12 +433,12 @@ init_checkers(void)
 #define CUBE_TEX_SIZE 64
    GLubyte image[CUBE_TEX_SIZE][CUBE_TEX_SIZE][4];
    static const GLubyte colors[6][3] = {
-      { 255, 0, 0 },   /* face 0 - red */
-      { 0, 255, 255 }, /* face 1 - cyan */
-      { 0, 255, 0 },   /* face 2 - green */
-      { 255, 0, 255 }, /* face 3 - purple */
-      { 0, 0, 255 },   /* face 4 - blue */
-      { 255, 255, 0 }  /* face 5 - yellow */
+      { 255,   0,   0 }, /* face 0 - red */
+      {   0, 255, 255 }, /* face 1 - cyan */
+      {   0, 255,   0 }, /* face 2 - green */
+      { 255,   0, 255 }, /* face 3 - purple */
+      {   0,   0, 255 }, /* face 4 - blue */
+      { 255, 255,   0 }  /* face 5 - yellow */
    };
    static const GLenum targets[6] = {
       GL_TEXTURE_CUBE_MAP_POSITIVE_X_ARB, GL_TEXTURE_CUBE_MAP_NEGATIVE_X_ARB,

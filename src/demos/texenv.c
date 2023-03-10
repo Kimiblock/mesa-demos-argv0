@@ -99,8 +99,10 @@ struct formatInfo luminanceFormats[] = {
 
 #define NUM_ALPHA_FORMATS (sizeof(alphaFormats) / sizeof(alphaFormats[0]))
 struct formatInfo alphaFormats[] = {
-   { GL_ALPHA, GL_ALPHA, "ALPHA" },     { GL_ALPHA, GL_ALPHA4, "ALPHA4" },
-   { GL_ALPHA, GL_ALPHA8, "ALPHA8" },   { GL_ALPHA, GL_ALPHA12, "ALPHA12" },
+   { GL_ALPHA, GL_ALPHA, "ALPHA" },
+   { GL_ALPHA, GL_ALPHA4, "ALPHA4" },
+   { GL_ALPHA, GL_ALPHA8, "ALPHA8" },
+   { GL_ALPHA, GL_ALPHA12, "ALPHA12" },
    { GL_ALPHA, GL_ALPHA16, "ALPHA16" },
 };
 
@@ -128,18 +130,26 @@ struct formatInfo luminanceAlphaFormats[] = {
 
 #define NUM_RGB_FORMATS (sizeof(rgbFormats) / sizeof(rgbFormats[0]))
 struct formatInfo rgbFormats[] = {
-   { GL_RGB, GL_RGB, "RGB" },     { GL_RGB, GL_R3_G3_B2, "R3_G3_B2" },
-   { GL_RGB, GL_RGB4, "RGB4" },   { GL_RGB, GL_RGB5, "RGB5" },
-   { GL_RGB, GL_RGB8, "RGB8" },   { GL_RGB, GL_RGB10, "RGB10" },
-   { GL_RGB, GL_RGB12, "RGB12" }, { GL_RGB, GL_RGB16, "RGB16" },
+   { GL_RGB, GL_RGB, "RGB" },
+   { GL_RGB, GL_R3_G3_B2, "R3_G3_B2" },
+   { GL_RGB, GL_RGB4, "RGB4" },
+   { GL_RGB, GL_RGB5, "RGB5" },
+   { GL_RGB, GL_RGB8, "RGB8" },
+   { GL_RGB, GL_RGB10, "RGB10" },
+   { GL_RGB, GL_RGB12, "RGB12" },
+   { GL_RGB, GL_RGB16, "RGB16" },
 };
 
 #define NUM_RGBA_FORMATS (sizeof(rgbaFormats) / sizeof(rgbaFormats[0]))
 struct formatInfo rgbaFormats[] = {
-   { GL_RGBA, GL_RGBA, "RGBA" },     { GL_RGBA, GL_RGBA2, "RGBA2" },
-   { GL_RGBA, GL_RGBA4, "RGBA4" },   { GL_RGBA, GL_RGB5_A1, "RGB5_A1" },
-   { GL_RGBA, GL_RGBA8, "RGBA8" },   { GL_RGBA, GL_RGB10_A2, "RGB10_A2" },
-   { GL_RGBA, GL_RGBA12, "RGBA12" }, { GL_RGBA, GL_RGBA16, "RGBA16" },
+   { GL_RGBA, GL_RGBA, "RGBA" },
+   { GL_RGBA, GL_RGBA2, "RGBA2" },
+   { GL_RGBA, GL_RGBA4, "RGBA4" },
+   { GL_RGBA, GL_RGB5_A1, "RGB5_A1" },
+   { GL_RGBA, GL_RGBA8, "RGBA8" },
+   { GL_RGBA, GL_RGB10_A2, "RGB10_A2" },
+   { GL_RGBA, GL_RGBA12, "RGBA12" },
+   { GL_RGBA, GL_RGBA16, "RGBA16" },
 };
 
 struct baseFormatInfo {
@@ -161,8 +171,11 @@ struct baseFormatInfo baseFormats[] = {
 #define NUM_ENV_COLORS (sizeof(envColors) / sizeof(envColors[0]))
 int envColor = 0;
 GLfloat envColors[][4] = {
-   { 0.0, 0.0, 0.0, 1.0 }, { 1.0, 0.0, 0.0, 1.0 }, { 0.0, 1.0, 0.0, 1.0 },
-   { 0.0, 0.0, 1.0, 1.0 }, { 1.0, 1.0, 1.0, 1.0 },
+   { 0.0, 0.0, 0.0, 1.0 },
+   { 1.0, 0.0, 0.0, 1.0 },
+   { 0.0, 1.0, 0.0, 1.0 },
+   { 0.0, 0.0, 1.0, 1.0 },
+   { 1.0, 1.0, 1.0, 1.0 },
 };
 
 struct envModeInfo {
@@ -173,8 +186,10 @@ struct envModeInfo {
 /* allow for run-time check for GL_EXT_texture_env_add */
 int NUM_ENV_MODES = 5;
 struct envModeInfo envModes[] = {
-   { GL_REPLACE, "REPLACE" }, { GL_MODULATE, "MODULATE" },
-   { GL_BLEND, "BLEND" },     { GL_DECAL, "DECAL" },
+   { GL_REPLACE, "REPLACE" },
+   { GL_MODULATE, "MODULATE" },
+   { GL_BLEND, "BLEND" },
+   { GL_DECAL, "DECAL" },
 #if GL_EXT_texture_env_add
    { GL_ADD, "ADD" },
 #endif

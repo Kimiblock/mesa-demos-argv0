@@ -131,10 +131,10 @@ RenderTexture(void)
    /* draw diamond-shaped stencil pattern */
    glColor3f(0, 1, 0);
    glBegin(GL_POLYGON);
-   glVertex2f(-0.2, 0.0);
-   glVertex2f(0.0, -0.2);
-   glVertex2f(0.2, 0.0);
-   glVertex2f(0.0, 0.2);
+   glVertex2f(-0.2,  0.0);
+   glVertex2f( 0.0, -0.2);
+   glVertex2f( 0.2,  0.0);
+   glVertex2f( 0.0,  0.2);
    glEnd();
 #endif
 
@@ -458,8 +458,8 @@ ParseArgs(int argc, char *argv[])
          }
          UsePackedDepthStencil = GL_TRUE;
          UsePackedDepthStencilBoth = GL_TRUE;
-         printf(
-            "Using GL_EXT_packed_depth_stencil and GL_DEPTH_STENCIL attachment point\n");
+         printf("Using GL_EXT_packed_depth_stencil and GL_DEPTH_STENCIL "
+                "attachment point\n");
       } else if (strcmp(argv[i], "-arb") == 0) {
          if (!glutExtensionSupported("GL_ARB_framebuffer_object")) {
             printf("Sorry, GL_ARB_framebuffer object not supported!\n");
@@ -543,15 +543,22 @@ MakeFBO_RenderTexture(GLuint texObj)
    /* Setup depth and stencil buffers */
    {
       GLboolean b;
-      b = AttachDepthAndStencilBuffers(
-         fb, TexWidth - sizeFudge, TexHeight - sizeFudge, UsePackedDepthStencil,
-         UsePackedDepthStencilBoth, &DepthRB, &StencilRB);
+      b = AttachDepthAndStencilBuffers(fb,
+                                       TexWidth - sizeFudge,
+                                       TexHeight - sizeFudge,
+                                       UsePackedDepthStencil,
+                                       UsePackedDepthStencilBoth,
+                                       &DepthRB,
+                                       &StencilRB);
       if (!b) {
          /* try !UsePackedDepthStencil */
-         b = AttachDepthAndStencilBuffers(
-            fb, TexWidth - sizeFudge, TexHeight - sizeFudge,
-            !UsePackedDepthStencil, UsePackedDepthStencilBoth, &DepthRB,
-            &StencilRB);
+         b = AttachDepthAndStencilBuffers(fb,
+                                          TexWidth - sizeFudge,
+                                          TexHeight - sizeFudge,
+                                          !UsePackedDepthStencil,
+                                          UsePackedDepthStencilBoth,
+                                          &DepthRB,
+                                          &StencilRB);
       }
       if (!b) {
          printf("Unable to create/attach depth and stencil renderbuffers "
@@ -657,8 +664,8 @@ Usage(void)
    printf("Usage:\n");
    printf("  -ds  Use combined depth/stencil renderbuffer\n");
    printf("  -arb Try GL_ARB_framebuffer_object's mismatched buffer sizes\n");
-   printf(
-      "  -ds2 Try GL_ARB_framebuffer_object's GL_DEPTH_STENCIL_ATTACHMENT\n");
+   printf("  -ds2 Try GL_ARB_framebuffer_object's "
+          "GL_DEPTH_STENCIL_ATTACHMENT\n");
    printf("Keys:\n");
    printf("  a    Toggle animation\n");
    printf("  s/s  Step/rotate\n");

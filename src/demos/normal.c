@@ -369,10 +369,13 @@ MakeRect(void)
    glBegin(GL_POLYGON);
    VertAttrib(CoordAttrib, 0, 0);
    glVertex2f(-2, -2);
+
    VertAttrib(CoordAttrib, 1, 0);
    glVertex2f(2, -2);
+
    VertAttrib(CoordAttrib, 1, 1);
    glVertex2f(2, 2);
+
    VertAttrib(CoordAttrib, 0, 1);
    glVertex2f(-2, 2);
    glEnd(); /* XXX omit this and crash! */

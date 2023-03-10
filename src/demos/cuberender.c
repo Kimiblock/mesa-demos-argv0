@@ -294,8 +294,8 @@ CreateCubeTexture(GLint size)
    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
    for (face = 0; face < 6; face++) {
-      glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + face, 0, GL_RGBA, size,
-                   size, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+      glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + face, 0, GL_RGBA, 
+                   size, size, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
    }
 
    CheckError(__LINE__);
@@ -520,9 +520,11 @@ SpecialKey(int key, int x, int y)
 static void
 Init(void)
 {
-   const char *extensions[3] = { "GL_ARB_depth_texture",
-                                 "GL_ARB_texture_cube_map",
-                                 "GL_EXT_framebuffer_object" };
+   const char *extensions[3] = {
+      "GL_ARB_depth_texture",
+      "GL_ARB_texture_cube_map",
+      "GL_EXT_framebuffer_object",
+   };
    int i;
 
    for (i = 0; i < ELEMENTS(extensions); i++) {

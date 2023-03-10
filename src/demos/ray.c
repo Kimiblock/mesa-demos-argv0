@@ -292,13 +292,13 @@ printhelp(void)
       printstring(GLUT_BITMAP_HELVETICA_12, "(No Joystick control available)");
 
    glRasterPos2i(60, 230);
-   printstring(
-      GLUT_BITMAP_HELVETICA_12,
-      "To move the light source: s - left,  d - right,  e - far,  x - near,  w - down r - up");
+   printstring(GLUT_BITMAP_HELVETICA_12,
+               "To move the light source: "
+               "s - left,  d - right,  e - far,  x - near,  w - down r - up");
    glRasterPos2i(60, 210);
-   printstring(
-      GLUT_BITMAP_HELVETICA_12,
-      "To move the mirror sphere: j - left,  k - right,  i - far,  m - near,  u - down o - up");
+   printstring(GLUT_BITMAP_HELVETICA_12,
+               "To move the mirror sphere: "
+               "j - left,  k - right,  i - far,  m - near,  u - down o - up");
 
    glRasterPos2i(60, 190);
    printstring(GLUT_BITMAP_HELVETICA_12,
@@ -623,8 +623,9 @@ draw(void)
    glPushMatrix();
    calcposobs();
 
-   gluLookAt(obs[0], obs[1], obs[2], obs[0] + dir[0], obs[1] + dir[1],
-             obs[2] + dir[2], 0.0, 0.0, 1.0);
+   gluLookAt(obs[0], obs[1], obs[2],
+             obs[0] + dir[0], obs[1] + dir[1], obs[2] + dir[2],
+             0.0, 0.0, 1.0);
 
    drawbase();
    drawobj();

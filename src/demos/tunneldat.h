@@ -5,9 +5,10 @@
                                    double' to 'float' */
 #endif
 
-static const int striplength_skin_13[] = { 10, 7, 3, 5, 5, 4, 4, 4, 4, 5,
-                                           3,  4, 5, 4, 4, 4, 4, 4, 4, 6,
-                                           6,  3, 6, 3, 3, 3, 3, 0 };
+static const int striplength_skin_13[] = {
+   10, 7, 3, 5, 5, 4, 4, 4, 4, 5, 3, 4, 5, 4,
+   4,  4, 4, 4, 4, 6, 6, 3, 6, 3, 3, 3, 3, 0,
+};
 
 static const float stripdata_skin_13[] = {
    0.415686,  0.415686,  0.415686,  1.000000,  0.000000,  1.500000,  2.000000,

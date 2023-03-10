@@ -105,13 +105,18 @@ static float blu2[3] = { 1.0, 1.0, 0.0 };
 
 static float fogcolor[4] = { 1.0, 1.0, 1.0, 1.0 };
 
-static float q[4][3] = { { -DIMP, 0.0, -DIMP },
-                         { DIMP, 0.0, -DIMP },
-                         { DIMP, 0.0, DIMP },
-                         { -DIMP, 0.0, DIMP } };
+static float q[4][3] = {
+   { -DIMP, 0.0, -DIMP },
+   {  DIMP, 0.0, -DIMP },
+   {  DIMP, 0.0,  DIMP },
+   { -DIMP, 0.0,  DIMP },
+};
 
 static float qt[4][2] = {
-   { -DIMTP, -DIMTP }, { DIMTP, -DIMTP }, { DIMTP, DIMTP }, { -DIMTP, DIMTP }
+   { -DIMTP, -DIMTP },
+   {  DIMTP, -DIMTP },
+   {  DIMTP,  DIMTP },
+   { -DIMTP,  DIMTP }
 };
 
 static int win = 0;
@@ -404,8 +409,9 @@ drawfire(void)
 
    glPushMatrix();
    calcposobs();
-   gluLookAt(obs[0], obs[1], obs[2], obs[0] + dir[0], obs[1] + dir[1],
-             obs[2] + dir[2], 0.0, 1.0, 0.0);
+   gluLookAt(obs[0], obs[1], obs[2],
+             obs[0] + dir[0], obs[1] + dir[1], obs[2] + dir[2],
+             0.0, 1.0, 0.0);
 
    glColor4f(1.0, 1.0, 1.0, 1.0);
 
@@ -416,12 +422,16 @@ drawfire(void)
    glBegin(GL_QUADS);
    glTexCoord2fv(qt[0]);
    glVertex3fv(q[0]);
+
    glTexCoord2fv(qt[1]);
    glVertex3fv(q[1]);
+
    glTexCoord2fv(qt[2]);
    glVertex3fv(q[2]);
+
    glTexCoord2fv(qt[3]);
    glVertex3fv(q[3]);
+
    glEnd();
 #else
    /* Subdivide the ground into a bunch of quads.  This improves fog
@@ -435,10 +445,13 @@ drawfire(void)
          for (x = -DIMP; x < DIMP; x += 1.0) {
             glTexCoord2f(0, 0);
             glVertex3f(x, 0, y);
+
             glTexCoord2f(1, 0);
             glVertex3f(x + dx, 0, y);
+
             glTexCoord2f(1, 1);
             glVertex3f(x + dx, 0, y + dy);
+
             glTexCoord2f(0, 1);
             glVertex3f(x, 0, y + dy);
          }

@@ -243,8 +243,8 @@ Init(void)
    int i;
 
    if (!strstr(ext, "GL_ARB_occlusion_query")) {
-      printf(
-         "Sorry, this demo requires the GL_ARB_occlusion_query extension\n");
+      printf("Sorry, this demo requires the GL_ARB_occlusion_query "
+             "extension\n");
       exit(-1);
    }
 

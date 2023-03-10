@@ -487,10 +487,12 @@ special(int k, int x, int y)
 static void
 calccolor(GLfloat height, GLfloat c[3])
 {
-   GLfloat color[4][3] = { { 1.0, 1.0, 1.0 },
-                           { 0.0, 0.8, 0.0 },
-                           { 1.0, 1.0, 0.3 },
-                           { 0.0, 0.0, 0.8 } };
+   GLfloat color[4][3] = {
+      { 1.0, 1.0, 1.0 },
+      { 0.0, 0.8, 0.0 },
+      { 1.0, 1.0, 0.3 },
+      { 0.0, 0.0, 0.8 },
+   };
    GLfloat fact;
 
    height = height * (1.0 / 255.0);

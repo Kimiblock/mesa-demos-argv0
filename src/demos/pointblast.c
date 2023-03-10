@@ -361,11 +361,21 @@ key(unsigned char c, int x, int y)
 
 /* Nice floor texture tiling pattern. */
 static char *circles[] = {
-   "....xxxx........", "..xxxxxxxx......", ".xxxxxxxxxx.....",
-   ".xxx....xxx.....", "xxx......xxx....", "xxx......xxx....",
-   "xxx......xxx....", "xxx......xxx....", ".xxx....xxx.....",
-   ".xxxxxxxxxx.....", "..xxxxxxxx......", "....xxxx........",
-   "................", "................", "................",
+   "....xxxx........",
+   "..xxxxxxxx......",
+   ".xxxxxxxxxx.....",
+   ".xxx....xxx.....",
+   "xxx......xxx....",
+   "xxx......xxx....",
+   "xxx......xxx....",
+   "xxx......xxx....",
+   ".xxx....xxx.....",
+   ".xxxxxxxxxx.....",
+   "..xxxxxxxx......",
+   "....xxxx........",
+   "................",
+   "................",
+   "................",
    "................",
 };
 

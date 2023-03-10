@@ -784,27 +784,13 @@ key(unsigned char k, int x, int y)
    (void) x;
    (void) y;
    switch (k) {
-   case '1':
-      object = 1;
-      break;
-   case '2':
-      object = 2;
-      break;
-   case '3':
-      object = 3;
-      break;
-   case '4':
-      object = 4;
-      break;
-   case '5':
-      object = 5;
-      break;
-   case ' ':
-      mono ^= 1;
-      break;
-   case 's':
-      smooth ^= 1;
-      break;
+   case '1': object = 1; break;
+   case '2': object = 2; break;
+   case '3': object = 3; break;
+   case '4': object = 4; break;
+   case '5': object = 5; break;
+   case ' ': mono ^= 1; break;
+   case 's': smooth ^= 1; break;
    case 'a':
       anim ^= 1;
       if (anim)

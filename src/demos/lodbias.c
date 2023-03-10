@@ -121,10 +121,13 @@ Display(void)
    glBegin(GL_POLYGON);
    glTexCoord2f(0, 0);
    glVertex2f(-1, -1);
+
    glTexCoord2f(2, 0);
    glVertex2f(1, -1);
+
    glTexCoord2f(2, 2);
    glVertex2f(1, 1);
+
    glTexCoord2f(0, 2);
    glVertex2f(-1, 1);
    glEnd();
@@ -219,8 +222,8 @@ Init(void)
    GLfloat maxBias;
 
    if (!glutExtensionSupported("GL_EXT_texture_lod_bias")) {
-      printf(
-         "Sorry, GL_EXT_texture_lod_bias not supported by this renderer.\n");
+      printf("Sorry, GL_EXT_texture_lod_bias not supported by this "
+             "renderer.\n");
       exit(1);
    }
 
