@@ -16,7 +16,7 @@
  *
  * This is a very crude demo.  It could be much better.
  */
- 
+
 /*
  * Authors:
  *   Brian Paul
@@ -31,23 +31,24 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+
 #include "glut_wrap.h"
-#include "showbuffer.h"
 #include "readtex.h"
+#include "showbuffer.h"
 
 
-#define DEG2RAD (3.14159/180.0)
+#define DEG2RAD       (3.14159 / 180.0)
 #define TABLE_TEXTURE DEMOS_DATA_DIR "tile.rgb"
-#define MAX_OBJECTS 2
-#define INIT_WIDTH 400
-#define INIT_HEIGHT 300
+#define MAX_OBJECTS   2
+#define INIT_WIDTH    400
+#define INIT_HEIGHT   300
 
 #ifdef _WIN32
 #undef CreateWindowA
 #endif
 
 struct window {
-   int id;               /* returned by glutCreateWindow() */
+   int id; /* returned by glutCreateWindow() */
    int width, height;
    GLboolean anim;
    GLfloat xrot, yrot;
@@ -101,8 +102,7 @@ KillWindow(struct window *w)
       if (win == w) {
          if (prev) {
             prev->next = win->next;
-         }
-         else {
+         } else {
             FirstWindow = win->next;
          }
          glutDestroyWindow(win->id);
@@ -131,27 +131,31 @@ MakeTable(void)
    GLuint table_list;
 
    table_list = glGenLists(1);
-   glNewList( table_list, GL_COMPILE );
+   glNewList(table_list, GL_COMPILE);
 
    /* load table's texture */
-   glMaterialfv( GL_FRONT, GL_AMBIENT_AND_DIFFUSE, table_mat );
+   glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, table_mat);
    /*glMaterialfv( GL_FRONT, GL_EMISSION, gray );*/
-   glMaterialfv( GL_FRONT, GL_DIFFUSE, table_mat );
-   glMaterialfv( GL_FRONT, GL_AMBIENT, gray );
-   
+   glMaterialfv(GL_FRONT, GL_DIFFUSE, table_mat);
+   glMaterialfv(GL_FRONT, GL_AMBIENT, gray);
+
    /* draw textured square for the table */
    glPushMatrix();
-   glScalef( 4.0, 4.0, 4.0 );
-   glBegin( GL_POLYGON );
-   glNormal3f( 0.0, 1.0, 0.0 );
-   glTexCoord2f( 0.0, 0.0 );   glVertex3f( -1.0, 0.0,  1.0 );
-   glTexCoord2f( 1.0, 0.0 );   glVertex3f(  1.0, 0.0,  1.0 );
-   glTexCoord2f( 1.0, 1.0 );   glVertex3f(  1.0, 0.0, -1.0 );
-   glTexCoord2f( 0.0, 1.0 );   glVertex3f( -1.0, 0.0, -1.0 );
+   glScalef(4.0, 4.0, 4.0);
+   glBegin(GL_POLYGON);
+   glNormal3f(0.0, 1.0, 0.0);
+   glTexCoord2f(0.0, 0.0);
+   glVertex3f(-1.0, 0.0, 1.0);
+   glTexCoord2f(1.0, 0.0);
+   glVertex3f(1.0, 0.0, 1.0);
+   glTexCoord2f(1.0, 1.0);
+   glVertex3f(1.0, 0.0, -1.0);
+   glTexCoord2f(0.0, 1.0);
+   glVertex3f(-1.0, 0.0, -1.0);
    glEnd();
    glPopMatrix();
 
-   glDisable( GL_TEXTURE_2D );
+   glDisable(GL_TEXTURE_2D);
 
    glEndList();
    return table_list;
@@ -168,21 +172,21 @@ MakeObjects(GLuint *objects_list)
    static GLfloat black[] = { 0.0, 0.0, 0.0, 0.0 };
 
    q = gluNewQuadric();
-   gluQuadricDrawStyle( q, GLU_FILL );
-   gluQuadricNormals( q, GLU_SMOOTH );
+   gluQuadricDrawStyle(q, GLU_FILL);
+   gluQuadricNormals(q, GLU_SMOOTH);
 
    objects_list[0] = glGenLists(1);
-   glNewList( objects_list[0], GL_COMPILE );
-   glMaterialfv( GL_FRONT, GL_AMBIENT_AND_DIFFUSE, cyan );
-   glMaterialfv( GL_FRONT, GL_EMISSION, black );
-   gluCylinder( q, 0.5, 0.5,  1.0, 15, 1 );
+   glNewList(objects_list[0], GL_COMPILE);
+   glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, cyan);
+   glMaterialfv(GL_FRONT, GL_EMISSION, black);
+   gluCylinder(q, 0.5, 0.5, 1.0, 15, 1);
    glEndList();
 
    objects_list[1] = glGenLists(1);
-   glNewList( objects_list[1], GL_COMPILE );
-   glMaterialfv( GL_FRONT, GL_AMBIENT_AND_DIFFUSE, green );
-   glMaterialfv( GL_FRONT, GL_EMISSION, black );
-   gluCylinder( q, 1.5, 0.0,  2.5, 15, 1 );
+   glNewList(objects_list[1], GL_COMPILE);
+   glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, green);
+   glMaterialfv(GL_FRONT, GL_EMISSION, black);
+   gluCylinder(q, 1.5, 0.0, 2.5, 15, 1);
    glEndList();
 
    gluDeleteQuadric(q);
@@ -199,29 +203,29 @@ InitWindow(struct window *w)
    w->table_list = MakeTable();
    MakeObjects(w->objects_list);
 
-   image = LoadRGBImage( TABLE_TEXTURE, &imgWidth, &imgHeight, &imgFormat );
+   image = LoadRGBImage(TABLE_TEXTURE, &imgWidth, &imgHeight, &imgFormat);
    if (!image) {
       printf("Couldn't read %s\n", TABLE_TEXTURE);
       exit(0);
    }
 
-   gluBuild2DMipmaps(GL_TEXTURE_2D, 3, imgWidth, imgHeight,
-                     imgFormat, GL_UNSIGNED_BYTE, image);
+   gluBuild2DMipmaps(GL_TEXTURE_2D, 3, imgWidth, imgHeight, imgFormat,
+                     GL_UNSIGNED_BYTE, image);
    free(image);
 
-   glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT );
-   glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT );
-   glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
-   glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
+   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
-   glShadeModel( GL_FLAT );
-   
-   glEnable( GL_LIGHT0 );
-   glEnable( GL_LIGHTING );
+   glShadeModel(GL_FLAT);
 
-   glClearColor( 0.5, 0.5, 0.9, 0.0 );
+   glEnable(GL_LIGHT0);
+   glEnable(GL_LIGHTING);
 
-   glEnable( GL_NORMALIZE );
+   glClearColor(0.5, 0.5, 0.9, 0.0);
+
+   glEnable(GL_NORMALIZE);
 }
 
 
@@ -236,7 +240,7 @@ Reshape(int width, int height)
    glViewport(0, 0, width, height);
    glMatrixMode(GL_PROJECTION);
    glLoadIdentity();
-   glFrustum( -xAspect, xAspect, -yAspect, yAspect, 10.0, 30.0 );
+   glFrustum(-xAspect, xAspect, -yAspect, yAspect, 10.0, 30.0);
    glMatrixMode(GL_MODELVIEW);
    glLoadIdentity();
 }
@@ -249,38 +253,37 @@ DrawObjects(struct window *w, GLfloat eyex, GLfloat eyey, GLfloat eyez)
    (void) eyey;
    (void) eyez;
 #ifndef USE_ZBUFFER
-   if (eyex<0.5) {
+   if (eyex < 0.5) {
 #endif
       glPushMatrix();
-      glTranslatef( 1.0, 1.5, 0.0 );
-      glRotatef( w->spin, 1.0, 0.5, 0.0 );
-      glRotatef( 0.5*w->spin, 0.0, 0.5, 1.0 );
-      glCallList( w->objects_list[0] );
-      glPopMatrix();
-      
-      glPushMatrix();
-      glTranslatef( -1.0, 0.85+3.0*fabs( cos(0.01*w->spin) ), 0.0 );
-      glRotatef( 0.5*w->spin, 0.0, 0.5, 1.0 );
-      glRotatef( w->spin, 1.0, 0.5, 0.0 );
-      glScalef( 0.5, 0.5, 0.5 );
-      glCallList( w->objects_list[1] );
-      glPopMatrix();
-#ifndef USE_ZBUFFER
-   }
-   else {	
-      glPushMatrix();
-      glTranslatef( -1.0, 0.85+3.0*fabs( cos(0.01*w->spin) ), 0.0 );
-      glRotatef( 0.5*w->spin, 0.0, 0.5, 1.0 );
-      glRotatef( w->spin, 1.0, 0.5, 0.0 );
-      glScalef( 0.5, 0.5, 0.5 );
-      glCallList( w->objects_list[1] );
+      glTranslatef(1.0, 1.5, 0.0);
+      glRotatef(w->spin, 1.0, 0.5, 0.0);
+      glRotatef(0.5 * w->spin, 0.0, 0.5, 1.0);
+      glCallList(w->objects_list[0]);
       glPopMatrix();
 
       glPushMatrix();
-      glTranslatef( 1.0, 1.5, 0.0 );
-      glRotatef( w->spin, 1.0, 0.5, 0.0 );
-      glRotatef( 0.5*w->spin, 0.0, 0.5, 1.0 );
-      glCallList( w->objects_list[0] );
+      glTranslatef(-1.0, 0.85 + 3.0 * fabs(cos(0.01 * w->spin)), 0.0);
+      glRotatef(0.5 * w->spin, 0.0, 0.5, 1.0);
+      glRotatef(w->spin, 1.0, 0.5, 0.0);
+      glScalef(0.5, 0.5, 0.5);
+      glCallList(w->objects_list[1]);
+      glPopMatrix();
+#ifndef USE_ZBUFFER
+   } else {
+      glPushMatrix();
+      glTranslatef(-1.0, 0.85 + 3.0 * fabs(cos(0.01 * w->spin)), 0.0);
+      glRotatef(0.5 * w->spin, 0.0, 0.5, 1.0);
+      glRotatef(w->spin, 1.0, 0.5, 0.0);
+      glScalef(0.5, 0.5, 0.5);
+      glCallList(w->objects_list[1]);
+      glPopMatrix();
+
+      glPushMatrix();
+      glTranslatef(1.0, 1.5, 0.0);
+      glRotatef(w->spin, 1.0, 0.5, 0.0);
+      glRotatef(0.5 * w->spin, 0.0, 0.5, 1.0);
+      glCallList(w->objects_list[0]);
       glPopMatrix();
    }
 #endif
@@ -305,47 +308,46 @@ DrawWindow(void)
    if (w->drawBuffer == GL_NONE) {
       glDrawBuffer(GL_BACK);
       glReadBuffer(GL_BACK);
-   }
-   else {
+   } else {
       glDrawBuffer(w->drawBuffer);
       glReadBuffer(w->drawBuffer);
    }
 
-   glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
    if (w->drawBuffer == GL_NONE) {
       glDrawBuffer(GL_NONE);
    }
 
-   eyex = dist  *  cos(w->yrot * DEG2RAD)  *  cos(w->xrot * DEG2RAD);
-   eyez = dist  *  sin(w->yrot * DEG2RAD)  *  cos(w->xrot * DEG2RAD);
-   eyey = dist  *  sin(w->xrot * DEG2RAD);
+   eyex = dist * cos(w->yrot * DEG2RAD) * cos(w->xrot * DEG2RAD);
+   eyez = dist * sin(w->yrot * DEG2RAD) * cos(w->xrot * DEG2RAD);
+   eyey = dist * sin(w->xrot * DEG2RAD);
 
    /* view from top */
    glPushMatrix();
-   gluLookAt( eyex, eyey, eyez, 0.0, 0.0, 0.0,  0.0, 1.0, 0.0 );
+   gluLookAt(eyex, eyey, eyez, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
 
-   glLightfv( GL_LIGHT0, GL_POSITION, light_pos );
- 
+   glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
+
    /* draw table into stencil planes */
-   glDisable( GL_DEPTH_TEST );
-   glEnable( GL_STENCIL_TEST );
-   glStencilFunc( GL_ALWAYS, 1, 0xffffffff );
-   glStencilOp( GL_REPLACE, GL_REPLACE, GL_REPLACE );
-   glColorMask( GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE );
+   glDisable(GL_DEPTH_TEST);
+   glEnable(GL_STENCIL_TEST);
+   glStencilFunc(GL_ALWAYS, 1, 0xffffffff);
+   glStencilOp(GL_REPLACE, GL_REPLACE, GL_REPLACE);
+   glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
    DrawTable(w);
-   glColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
+   glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 
-   glEnable( GL_DEPTH_TEST );
+   glEnable(GL_DEPTH_TEST);
 
    /* render view from below (reflected viewport) */
    /* only draw where stencil==1 */
-   if (eyey>0.0) {
+   if (eyey > 0.0) {
       glPushMatrix();
- 
-      glStencilFunc( GL_EQUAL, 1, 0xffffffff );  /* draw if ==1 */
-      glStencilOp( GL_KEEP, GL_KEEP, GL_KEEP );
-      glScalef( 1.0, -1.0, 1.0 );
+
+      glStencilFunc(GL_EQUAL, 1, 0xffffffff); /* draw if ==1 */
+      glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+      glScalef(1.0, -1.0, 1.0);
 
       /* Reposition light in reflected space. */
       glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
@@ -357,15 +359,15 @@ DrawWindow(void)
       glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
    }
 
-   glDisable( GL_STENCIL_TEST );
+   glDisable(GL_STENCIL_TEST);
 
-   glEnable( GL_BLEND );
-   glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
+   glEnable(GL_BLEND);
+   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-   glEnable( GL_TEXTURE_2D );
+   glEnable(GL_TEXTURE_2D);
    DrawTable(w);
-   glDisable( GL_TEXTURE_2D );
-   glDisable( GL_BLEND );
+   glDisable(GL_TEXTURE_2D);
+   glDisable(GL_BLEND);
 
    /* view from top */
    glPushMatrix();
@@ -378,11 +380,9 @@ DrawWindow(void)
 
    if (w->showBuffer == GL_DEPTH) {
       ShowDepthBuffer(w->width, w->height, 1.0, 0.0);
-   }
-   else if (w->showBuffer == GL_STENCIL) {
+   } else if (w->showBuffer == GL_STENCIL) {
       ShowStencilBuffer(w->width, w->height, 255.0, 0.0);
-   }
-   else if (w->showBuffer == GL_ALPHA) {
+   } else if (w->showBuffer == GL_ALPHA) {
       ShowAlphaBuffer(w->width, w->height);
    }
 
@@ -494,8 +494,7 @@ Key(unsigned char key, int x, int y)
       KillAllWindows();
       exit(0);
       break;
-   default:
-      ;
+   default:;
    }
 }
 
@@ -507,22 +506,22 @@ SpecialKey(int key, int x, int y)
    (void) x;
    (void) y;
    switch (key) {
-      case GLUT_KEY_UP:
-         w->xrot += 3.0;
-         if (w->xrot > 85)
-            w->xrot = 85;
-         break;
-      case GLUT_KEY_DOWN:
-         w->xrot -= 3.0;
-         if (w->xrot < 5)
-            w->xrot = 5;
-         break;
-      case GLUT_KEY_LEFT:
-         w->yrot += 3.0;
-         break;
-      case GLUT_KEY_RIGHT:
-         w->yrot -= 3.0;
-         break;
+   case GLUT_KEY_UP:
+      w->xrot += 3.0;
+      if (w->xrot > 85)
+         w->xrot = 85;
+      break;
+   case GLUT_KEY_DOWN:
+      w->xrot -= 3.0;
+      if (w->xrot < 5)
+         w->xrot = 5;
+      break;
+   case GLUT_KEY_LEFT:
+      w->yrot += 3.0;
+      break;
+   case GLUT_KEY_RIGHT:
+      w->yrot -= 3.0;
+      break;
    }
    glutPostRedisplay();
 }
@@ -533,7 +532,7 @@ CreateWindow(void)
 {
    char title[1000];
    struct window *w = (struct window *) calloc(1, sizeof(struct window));
-   
+
    glutInitWindowSize(INIT_WIDTH, INIT_HEIGHT);
    w->id = glutCreateWindow("foo");
    sprintf(title, "reflect window %d", w->id);
@@ -581,8 +580,8 @@ int
 main(int argc, char *argv[])
 {
    glutInit(&argc, argv);
-   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH |
-                       GLUT_STENCIL | GLUT_ALPHA);
+   glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH | GLUT_STENCIL |
+                       GLUT_ALPHA);
    CreateWindow();
    glutIdleFunc(Idle);
    Usage();

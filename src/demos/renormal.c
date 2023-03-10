@@ -4,9 +4,10 @@
  * Brian Paul  January 1998   This program is in the public domain.
  */
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
+
 #include "gl_wrap.h" /* for GL_RESCALE_NORMAL_EXT */
 #include "glut_wrap.h"
 
@@ -14,7 +15,8 @@
 static GLfloat Phi = 0.0;
 
 
-static void Idle( void )
+static void
+Idle(void)
 {
    static double t0 = -1.;
    double dt, t = glutGet(GLUT_ELAPSED_TIME) / 1000.0;
@@ -27,10 +29,11 @@ static void Idle( void )
 }
 
 
-static void Display( void )
+static void
+Display(void)
 {
    GLfloat scale = 0.6 + 0.5 * sin(Phi);
-   glClear( GL_COLOR_BUFFER_BIT );
+   glClear(GL_COLOR_BUFFER_BIT);
    glPushMatrix();
    glScalef(scale, scale, scale);
    glutSolidSphere(2.0, 20, 20);
@@ -39,20 +42,21 @@ static void Display( void )
 }
 
 
-static void Reshape( int width, int height )
+static void
+Reshape(int width, int height)
 {
-   glViewport( 0, 0, width, height );
-   glMatrixMode( GL_PROJECTION );
+   glViewport(0, 0, width, height);
+   glMatrixMode(GL_PROJECTION);
    glLoadIdentity();
-   glFrustum( -1.0, 1.0, -1.0, 1.0, 5.0, 25.0 );
-   glMatrixMode( GL_MODELVIEW );
+   glFrustum(-1.0, 1.0, -1.0, 1.0, 5.0, 25.0);
+   glMatrixMode(GL_MODELVIEW);
    glLoadIdentity();
-   glTranslatef( 0.0, 0.0, -15.0 );
+   glTranslatef(0.0, 0.0, -15.0);
 }
 
 
-
-static void Init( void )
+static void
+Init(void)
 {
    static GLfloat mat[4] = { 0.8, 0.8, 0.0, 1.0 };
    static GLfloat pos[4] = { -1.0, 1.0, 1.0, 0.0 };
@@ -76,21 +80,19 @@ static void Init( void )
 #define QUIT      4
 
 
-static void ModeMenu(int entry)
+static void
+ModeMenu(int entry)
 {
-   if (entry==UNSCALED) {
+   if (entry == UNSCALED) {
       glDisable(GL_RESCALE_NORMAL_EXT);
       glDisable(GL_NORMALIZE);
-   }
-   else if (entry==NORMALIZE) {
+   } else if (entry == NORMALIZE) {
       glEnable(GL_NORMALIZE);
       glDisable(GL_RESCALE_NORMAL_EXT);
-   }
-   else if (entry==RESCALE) {
+   } else if (entry == RESCALE) {
       glDisable(GL_NORMALIZE);
       glEnable(GL_RESCALE_NORMAL_EXT);
-   }
-   else if (entry==QUIT) {
+   } else if (entry == QUIT) {
       exit(0);
    }
    glutPostRedisplay();
@@ -99,30 +101,31 @@ static void ModeMenu(int entry)
 static void
 key(unsigned char k, int x, int y)
 {
-  (void) x;
-  (void) y;
-  switch (k) {
-  case 27:  /* Escape */
-    exit(0);
-    break;
-  default:
-    return;
-  }
-  glutPostRedisplay();
+   (void) x;
+   (void) y;
+   switch (k) {
+   case 27: /* Escape */
+      exit(0);
+      break;
+   default:
+      return;
+   }
+   glutPostRedisplay();
 }
 
-int main( int argc, char *argv[] )
+int
+main(int argc, char *argv[])
 {
-   glutInitWindowSize( 400, 400 );
-   glutInit( &argc, argv );
-   glutInitDisplayMode( GLUT_RGB | GLUT_DOUBLE );
+   glutInitWindowSize(400, 400);
+   glutInit(&argc, argv);
+   glutInitDisplayMode(GLUT_RGB | GLUT_DOUBLE);
    glutCreateWindow(argv[0]);
 
    Init();
 
-   glutIdleFunc( Idle );
-   glutReshapeFunc( Reshape );
-   glutDisplayFunc( Display );
+   glutIdleFunc(Idle);
+   glutReshapeFunc(Reshape);
+   glutDisplayFunc(Display);
    glutKeyboardFunc(key);
 
    glutCreateMenu(ModeMenu);

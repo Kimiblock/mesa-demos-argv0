@@ -5,12 +5,14 @@
  * May 2011
  */
 
+#include "glad/gl.h"
+
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
-#include "glad/gl.h"
+
 #include "glut_wrap.h"
 #include "shaderutil.h"
 
@@ -24,7 +26,7 @@ static GLint Win;
 
 static GLfloat Xrot = 10, Yrot = 0, Zrot = 0;
 
-static GLfloat GroundColor[4] = {0.5, 0.5, 0.75, 1};
+static GLfloat GroundColor[4] = { 0.5, 0.5, 0.75, 1 };
 static GLfloat GroundY = -1.0f;
 
 static GLfloat ViewDist = 30.0;
@@ -41,8 +43,7 @@ static GLboolean NeedNewCubeMap = GL_TRUE;
 static GLuint CubeTexture;
 
 
-struct cylinder
-{
+struct cylinder {
    float PosX, PosY;
    float Radius, Height;
    float Color[4];
@@ -57,7 +58,7 @@ static float
 RandomFloat(float min, float max)
 {
    const int k = 10000;
-   float t = (rand() % k) / (float) (k - 1);  /* t in [0,1] */
+   float t = (rand() % k) / (float) (k - 1); /* t in [0,1] */
    float r = min + t * (max - min);
    return r;
 }
@@ -80,7 +81,7 @@ GenerateCylinders(void)
    for (i = 0; i < NUM_CYLINDERS; i++) {
       float r = RandomFloat(5.0, 9.0);
       float a = RandomFloat(0, 2 * M_PI);
-      
+
       Cylinders[i].PosX = r * cos(a);
       Cylinders[i].PosY = r * sin(a);
       Cylinders[i].Radius = RandomFloat(0.25, 1.0);
@@ -141,9 +142,9 @@ DrawScene(void)
       glNormal3f(0, 1, 0);
       glBegin(GL_POLYGON);
       glVertex3f(-k, g, -k);
-      glVertex3f( k, g, -k);
-      glVertex3f( k, g,  k);
-      glVertex3f(-k, g,  k);
+      glVertex3f(k, g, -k);
+      glVertex3f(k, g, k);
+      glVertex3f(-k, g, k);
       glEnd();
       glPopMatrix();
    }
@@ -242,7 +243,6 @@ SetupCubeFaceView(GLenum face, const GLfloat centerPos[4])
 }
 
 
-
 static void
 ComputeLightPos(GLfloat dist, GLfloat latitude, GLfloat longitude,
                 GLfloat pos[4])
@@ -259,14 +259,11 @@ ChooseCubeSize(void)
 {
    if (WindowWidth >= 1024 && WindowHeight >= 1024) {
       return 1024;
-   }
-   else if (WindowWidth >= 512 && WindowHeight >= 512) {
+   } else if (WindowWidth >= 512 && WindowHeight >= 512) {
       return 512;
-   }
-   else if (WindowWidth >= 256 && WindowHeight >= 256) {
+   } else if (WindowWidth >= 256 && WindowHeight >= 256) {
       return 256;
-   }
-   else {
+   } else {
       return 128;
    }
 }
@@ -288,8 +285,7 @@ CreateCubeTexture(GLint size)
    if (linearFilter) {
       glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
       glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-   }
-   else {
+   } else {
       glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
       glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
    }
@@ -298,9 +294,8 @@ CreateCubeTexture(GLint size)
    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
    for (face = 0; face < 6; face++) {
-      glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + face, 0, GL_RGBA,
-		   size, size, 0,
-		   GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+      glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + face, 0, GL_RGBA, size,
+                   size, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
    }
 
    CheckError(__LINE__);
@@ -336,13 +331,11 @@ RenderCubeMap(void)
     */
    glGenRenderbuffersEXT(1, &depthStencilRb);
    glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, depthStencilRb);
-   glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_STENCIL,
-                            cubeSize, cubeSize);
-   glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT,
-                                GL_DEPTH_ATTACHMENT_EXT,
+   glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_STENCIL, cubeSize,
+                            cubeSize);
+   glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT,
                                 GL_RENDERBUFFER_EXT, depthStencilRb);
-   glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT,
-                                GL_STENCIL_ATTACHMENT_EXT,
+   glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT_EXT,
                                 GL_RENDERBUFFER_EXT, depthStencilRb);
 
    glViewport(0, 0, cubeSize, cubeSize);
@@ -356,13 +349,13 @@ RenderCubeMap(void)
       /* Render color into face of cubemap */
       glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT,
                                 GL_TEXTURE_CUBE_MAP_POSITIVE_X + face,
-				CubeTexture, 0);
+                                CubeTexture, 0);
 
       status = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
       CheckError(__LINE__);
       if (status != GL_FRAMEBUFFER_COMPLETE_EXT) {
-	 fprintf(stderr, "FBO not complete!  status = 0x%04x\n", status);
-	 assert(status == GL_FRAMEBUFFER_COMPLETE_EXT);
+         fprintf(stderr, "FBO not complete!  status = 0x%04x\n", status);
+         assert(status == GL_FRAMEBUFFER_COMPLETE_EXT);
       }
 
       CheckError(__LINE__);
@@ -468,7 +461,7 @@ Key(unsigned char key, int x, int y)
       break;
    case 'z':
       Zrot -= step;
-         break;
+      break;
    case 'Z':
       Zrot += step;
       break;
@@ -490,32 +483,32 @@ SpecialKey(int key, int x, int y)
    (void) x;
    (void) y;
    switch (key) {
-      case GLUT_KEY_UP:
-         if (mod)
-            //LightLatitude += step;
-            SpherePos[1] += .1*step;
-         else
-            Xrot += step;
-         break;
-      case GLUT_KEY_DOWN:
-         if (mod)
-            //LightLatitude -= step;
-            SpherePos[1] -= .1*step;
-         else
-            Xrot -= step;
-         break;
-      case GLUT_KEY_LEFT:
-         if (mod)
-            LightLongitude += step;
-         else
-            Yrot += step;
-         break;
-      case GLUT_KEY_RIGHT:
-         if (mod)
-            LightLongitude -= step;
-         else
-            Yrot -= step;
-         break;
+   case GLUT_KEY_UP:
+      if (mod)
+         // LightLatitude += step;
+         SpherePos[1] += .1 * step;
+      else
+         Xrot += step;
+      break;
+   case GLUT_KEY_DOWN:
+      if (mod)
+         // LightLatitude -= step;
+         SpherePos[1] -= .1 * step;
+      else
+         Xrot -= step;
+      break;
+   case GLUT_KEY_LEFT:
+      if (mod)
+         LightLongitude += step;
+      else
+         Yrot += step;
+      break;
+   case GLUT_KEY_RIGHT:
+      if (mod)
+         LightLongitude -= step;
+      else
+         Yrot -= step;
+      break;
    }
    if (mod)
       NeedNewCubeMap = GL_TRUE;
@@ -527,11 +520,9 @@ SpecialKey(int key, int x, int y)
 static void
 Init(void)
 {
-   const char *extensions[3] = {
-      "GL_ARB_depth_texture",
-      "GL_ARB_texture_cube_map",
-      "GL_EXT_framebuffer_object"
-   };
+   const char *extensions[3] = { "GL_ARB_depth_texture",
+                                 "GL_ARB_texture_cube_map",
+                                 "GL_EXT_framebuffer_object" };
    int i;
 
    for (i = 0; i < ELEMENTS(extensions); i++) {

@@ -7,10 +7,11 @@
  */
 
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
+
 #include "glut_wrap.h"
 #include "readtex.h"
 
@@ -122,7 +123,7 @@ FillWaves(GLubyte *b)
       for (ix = 0; ix < WinWidth; ix++) {
          int p = iy * WinWidth + ix;
          float x = 8.0 * 3.1415 * ix / (float) WinWidth;
-         b[p] = (int) (25.0 * sin(x) ) - iy*2;
+         b[p] = (int) (25.0 * sin(x)) - iy * 2;
       }
    }
 }
@@ -131,16 +132,10 @@ FillWaves(GLubyte *b)
 typedef void (*FillFunc)(GLubyte *b);
 
 
-static FillFunc Funcs[] = {
-   FillRandomPixels,
-   FillRandomRects,
-   FillWipe,
-   FillMoire,
-   FillWaves
-};
+static FillFunc Funcs[] = { FillRandomPixels, FillRandomRects, FillWipe,
+                            FillMoire, FillWaves };
 
 #define NUM_MODES (sizeof(Funcs) / sizeof(Funcs[0]))
-
 
 
 static void
@@ -165,11 +160,13 @@ Draw(void)
 
    glPixelZoom(ScaleX[0], ScaleY[0]);
    glStencilFunc(GL_LESS, StencilRef, ~0);
-   glDrawPixels(ImgWidth[0], ImgHeight[0], ImgFormat[0], GL_UNSIGNED_BYTE, Image[0]);
+   glDrawPixels(ImgWidth[0], ImgHeight[0], ImgFormat[0], GL_UNSIGNED_BYTE,
+                Image[0]);
 
    glPixelZoom(ScaleX[1], ScaleY[1]);
    glStencilFunc(GL_GEQUAL, StencilRef, ~0);
-   glDrawPixels(ImgWidth[1], ImgHeight[1], ImgFormat[1], GL_UNSIGNED_BYTE, Image[1]);
+   glDrawPixels(ImgWidth[1], ImgHeight[1], ImgFormat[1], GL_UNSIGNED_BYTE,
+                Image[1]);
 
    glutSwapBuffers();
 }
@@ -232,7 +229,6 @@ Key(unsigned char key, int x, int y)
    }
    glutPostRedisplay();
 }
-
 
 
 static void

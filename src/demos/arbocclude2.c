@@ -5,17 +5,17 @@
  * 12 June 2003
  *
  * Copyright (C) 2003  Brian Paul   All Rights Reserved.
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a
  * copy of this software and associated documentation files (the "Software"),
  * to deal in the Software without restriction, including without limitation
  * the rights to use, copy, modify, merge, publish, distribute, sublicense,
  * and/or sell copies of the Software, and to permit persons to whom the
  * Software is furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included
  * in all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
  * OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
@@ -26,12 +26,14 @@
  * Enhanced by Dave Airlie to add ARB_occlusion_query2
  */
 
+#include "glad/gl.h"
+
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
-#include "glad/gl.h"
+
 #include "glut_wrap.h"
 
 static GLboolean Anim = GL_TRUE;
@@ -54,8 +56,8 @@ PrintString(const char *s)
 }
 
 
-
-static void Idle(void)
+static void
+Idle(void)
 {
    static int lastTime = 0;
    static int sign = +1;
@@ -64,7 +66,7 @@ static void Idle(void)
 
    if (lastTime == 0)
       lastTime = time;
-   else if (time - lastTime < 20)  /* 50Hz update */
+   else if (time - lastTime < 20) /* 50Hz update */
       return;
 
    step = (time - lastTime) / 1000.0 * sign;
@@ -75,8 +77,7 @@ static void Idle(void)
    if (Xpos > 2.5) {
       Xpos = 2.5;
       sign = -1;
-   }
-   else if (Xpos < -2.5) {
+   } else if (Xpos < -2.5) {
       Xpos = -2.5;
       sign = +1;
    }
@@ -84,7 +85,8 @@ static void Idle(void)
 }
 
 
-static void Display( void )
+static void
+Display(void)
 {
    GLuint passed1;
 #if defined(GL_ARB_occlusion_query2)
@@ -93,27 +95,27 @@ static void Display( void )
    GLint ready;
    char s[100];
 
-   glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
+   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-   glMatrixMode( GL_PROJECTION );
+   glMatrixMode(GL_PROJECTION);
    glLoadIdentity();
-   glFrustum( -1.0, 1.0, -1.0, 1.0, 5.0, 25.0 );
-   glMatrixMode( GL_MODELVIEW );
+   glFrustum(-1.0, 1.0, -1.0, 1.0, 5.0, 25.0);
+   glMatrixMode(GL_MODELVIEW);
    glLoadIdentity();
-   glTranslatef( 0.0, 0.0, -15.0 );
+   glTranslatef(0.0, 0.0, -15.0);
 
    /* draw the occluding polygons */
    glColor3f(0, 0.6, 0.8);
    glBegin(GL_QUADS);
    glVertex2f(-1.6, -1.5);
    glVertex2f(-0.4, -1.5);
-   glVertex2f(-0.4,  1.5);
-   glVertex2f(-1.6,  1.5);
+   glVertex2f(-0.4, 1.5);
+   glVertex2f(-1.6, 1.5);
 
-   glVertex2f( 0.4, -1.5);
-   glVertex2f( 1.6, -1.5);
-   glVertex2f( 1.6,  1.5);
-   glVertex2f( 0.4,  1.5);
+   glVertex2f(0.4, -1.5);
+   glVertex2f(1.6, -1.5);
+   glVertex2f(1.6, 1.5);
+   glVertex2f(0.4, 1.5);
    glEnd();
 
 #if defined(GL_ARB_occlusion_query)
@@ -123,94 +125,95 @@ static void Display( void )
 
    /* draw the first polygon with occlusion testing */
    glPushMatrix();
-      glTranslatef(Xpos, 0.4, -0.5);
-      glScalef(0.3, 0.3, 1.0);
-      glRotatef(-90.0 * Xpos, 0, 0, 1);
+   glTranslatef(Xpos, 0.4, -0.5);
+   glScalef(0.3, 0.3, 1.0);
+   glRotatef(-90.0 * Xpos, 0, 0, 1);
 
-      glBeginQueryARB(GL_SAMPLES_PASSED_ARB, OccQuery1);
+   glBeginQueryARB(GL_SAMPLES_PASSED_ARB, OccQuery1);
 
-      glBegin(GL_POLYGON);
-      glVertex3f(-1, -1, 0);
-      glVertex3f( 1, -1, 0);
-      glVertex3f( 1,  1, 0);
-      glVertex3f(-1,  1, 0);
-      glEnd();
+   glBegin(GL_POLYGON);
+   glVertex3f(-1, -1, 0);
+   glVertex3f(1, -1, 0);
+   glVertex3f(1, 1, 0);
+   glVertex3f(-1, 1, 0);
+   glEnd();
 
-      glEndQueryARB(GL_SAMPLES_PASSED_ARB);
+   glEndQueryARB(GL_SAMPLES_PASSED_ARB);
    glPopMatrix();
 #endif
 
    /* draw the second polygon with occlusion testing */
    glPushMatrix();
-      glTranslatef(Xpos, -0.4, -0.5);
-      glScalef(0.3, 0.3, 1.0);
+   glTranslatef(Xpos, -0.4, -0.5);
+   glScalef(0.3, 0.3, 1.0);
 #if defined(GL_ARB_occlusion_query2)
-      if (has_oq2) {
-         glBeginQueryARB(GL_ANY_SAMPLES_PASSED, OccQuery2);
+   if (has_oq2) {
+      glBeginQueryARB(GL_ANY_SAMPLES_PASSED, OccQuery2);
 
-         glBegin(GL_POLYGON);
-         glVertex3f(-1, -1, 0);
-         glVertex3f( 1, -1, 0);
-         glVertex3f( 1,  1, 0);
-         glVertex3f(-1,  1, 0);
-         glEnd();
+      glBegin(GL_POLYGON);
+      glVertex3f(-1, -1, 0);
+      glVertex3f(1, -1, 0);
+      glVertex3f(1, 1, 0);
+      glVertex3f(-1, 1, 0);
+      glEnd();
 
-         glEndQueryARB(GL_ANY_SAMPLES_PASSED);
-      }
+      glEndQueryARB(GL_ANY_SAMPLES_PASSED);
+   }
 #endif
 
-      /* re-enable buffer updates */
-      glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-      glDepthMask(GL_TRUE);
+   /* re-enable buffer updates */
+   glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+   glDepthMask(GL_TRUE);
 
 #if defined(GL_ARB_occlusion_query)
-      do {
-         /* do useful work here, if any */
-         glGetQueryObjectivARB(OccQuery1, GL_QUERY_RESULT_AVAILABLE_ARB, &ready);
-      } while (!ready);
-      glGetQueryObjectuivARB(OccQuery1, GL_QUERY_RESULT_ARB, &passed1);
+   do {
+      /* do useful work here, if any */
+      glGetQueryObjectivARB(OccQuery1, GL_QUERY_RESULT_AVAILABLE_ARB, &ready);
+   } while (!ready);
+   glGetQueryObjectuivARB(OccQuery1, GL_QUERY_RESULT_ARB, &passed1);
 #endif
 #if defined(GL_ARB_occlusion_query2)
-      if (has_oq2) {
-         do {
-            /* do useful work here, if any */
-            glGetQueryObjectivARB(OccQuery2, GL_QUERY_RESULT_AVAILABLE_ARB, &ready);
-         } while (!ready);
-         glGetQueryObjectuivARB(OccQuery2, GL_QUERY_RESULT_ARB, &passed2_boolean);
-      }
+   if (has_oq2) {
+      do {
+         /* do useful work here, if any */
+         glGetQueryObjectivARB(OccQuery2, GL_QUERY_RESULT_AVAILABLE_ARB,
+                               &ready);
+      } while (!ready);
+      glGetQueryObjectuivARB(OccQuery2, GL_QUERY_RESULT_ARB, &passed2_boolean);
+   }
 #endif /* GL_ARB_occlusion_query2 */
 
-      /* draw the second rect, so we can see what's going on */
-      glColor3f(0.8, 0.5, 0);
-      if (has_oq2) {
-         glBegin(GL_POLYGON);
-         glVertex3f(-1, -1, 0);
-         glVertex3f( 1, -1, 0);
-         glVertex3f( 1,  1, 0);
-         glVertex3f(-1,  1, 0);
-         glEnd();
-      }
+   /* draw the second rect, so we can see what's going on */
+   glColor3f(0.8, 0.5, 0);
+   if (has_oq2) {
+      glBegin(GL_POLYGON);
+      glVertex3f(-1, -1, 0);
+      glVertex3f(1, -1, 0);
+      glVertex3f(1, 1, 0);
+      glVertex3f(-1, 1, 0);
+      glEnd();
+   }
    glPopMatrix();
 
    glPushMatrix();
-      glTranslatef(Xpos, 0.4, -0.5);
-      glScalef(0.3, 0.3, 1.0);
-      glRotatef(-90.0 * Xpos, 0, 0, 1);
+   glTranslatef(Xpos, 0.4, -0.5);
+   glScalef(0.3, 0.3, 1.0);
+   glRotatef(-90.0 * Xpos, 0, 0, 1);
 
-      /* draw the first rect, so we can see what's going on */
-      glBegin(GL_POLYGON);
-      glVertex3f(-1, -1, 0);
-      glVertex3f( 1, -1, 0);
-      glVertex3f( 1,  1, 0);
-      glVertex3f(-1,  1, 0);
-      glEnd();
+   /* draw the first rect, so we can see what's going on */
+   glBegin(GL_POLYGON);
+   glVertex3f(-1, -1, 0);
+   glVertex3f(1, -1, 0);
+   glVertex3f(1, 1, 0);
+   glVertex3f(-1, 1, 0);
+   glEnd();
    glPopMatrix();
 
    /* Print result message */
-   glMatrixMode( GL_PROJECTION );
+   glMatrixMode(GL_PROJECTION);
    glLoadIdentity();
-   glOrtho( -1.0, 1.0, -1.0, 1.0, -1.0, 1.0 );
-   glMatrixMode( GL_MODELVIEW );
+   glOrtho(-1.0, 1.0, -1.0, 1.0, -1.0, 1.0);
+   glMatrixMode(GL_MODELVIEW);
    glLoadIdentity();
 
    glColor3f(1, 1, 1);
@@ -241,57 +244,62 @@ static void Display( void )
 }
 
 
-static void Reshape( int width, int height )
+static void
+Reshape(int width, int height)
 {
-   glViewport( 0, 0, width, height );
+   glViewport(0, 0, width, height);
 }
 
 
-static void Key( unsigned char key, int x, int y )
+static void
+Key(unsigned char key, int x, int y)
 {
    (void) x;
    (void) y;
    switch (key) {
-      case 27:
-         glutDestroyWindow(Win);
-         exit(0);
-         break;
-      case ' ':
-         Anim = !Anim;
-         if (Anim)
-            glutIdleFunc(Idle);
-         else
-            glutIdleFunc(NULL);
-         break;
+   case 27:
+      glutDestroyWindow(Win);
+      exit(0);
+      break;
+   case ' ':
+      Anim = !Anim;
+      if (Anim)
+         glutIdleFunc(Idle);
+      else
+         glutIdleFunc(NULL);
+      break;
    }
    glutPostRedisplay();
 }
 
 
-static void SpecialKey( int key, int x, int y )
+static void
+SpecialKey(int key, int x, int y)
 {
    const GLfloat step = 0.1;
    (void) x;
    (void) y;
    switch (key) {
-      case GLUT_KEY_LEFT:
-         Xpos -= step;
-         break;
-      case GLUT_KEY_RIGHT:
-         Xpos += step;
-         break;
+   case GLUT_KEY_LEFT:
+      Xpos -= step;
+      break;
+   case GLUT_KEY_RIGHT:
+      Xpos += step;
+      break;
    }
    glutPostRedisplay();
 }
 
 
-static void Init( void )
+static void
+Init(void)
 {
    const char *ext = (const char *) glGetString(GL_EXTENSIONS);
    GLint bits;
 
    if (!strstr(ext, "GL_ARB_occlusion_query")) {
-      printf("Sorry, this demo requires the GL_ARB_occlusion_query extension\n");
+      printf(
+         "Sorry, this demo requires the GL_ARB_occlusion_query extension\n");
       exit(-1);
    }
 
@@ -325,18 +333,19 @@ static void Init( void )
 }
 
 
-int main( int argc, char *argv[] )
+int
+main(int argc, char *argv[])
 {
-   glutInitWindowSize( 400, 400 );
-   glutInit( &argc, argv );
-   glutInitDisplayMode( GLUT_RGB | GLUT_DOUBLE | GLUT_DEPTH );
+   glutInitWindowSize(400, 400);
+   glutInit(&argc, argv);
+   glutInitDisplayMode(GLUT_RGB | GLUT_DOUBLE | GLUT_DEPTH);
    Win = glutCreateWindow(argv[0]);
    gladLoaderLoadGL();
-   glutReshapeFunc( Reshape );
-   glutKeyboardFunc( Key );
-   glutSpecialFunc( SpecialKey );
-   glutIdleFunc( Idle );
-   glutDisplayFunc( Display );
+   glutReshapeFunc(Reshape);
+   glutKeyboardFunc(Key);
+   glutSpecialFunc(SpecialKey);
+   glutIdleFunc(Idle);
+   glutDisplayFunc(Display);
    Init();
    glutMainLoop();
    gladLoaderUnloadGL();

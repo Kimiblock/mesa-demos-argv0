@@ -19,16 +19,17 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+
 #include "glut_wrap.h"
 
 
-#define FLICKER 0
+#define FLICKER    0
 #define NO_FLICKER 1
 
 static GLint Mode = NO_FLICKER;
 static GLfloat Xrot = 0, Yrot = 0, Zrot = 0;
 static GLboolean Anim = GL_TRUE;
-static GLfloat ClearColor[4] = {0.2, 0.2, 0.9, 0.0};
+static GLfloat ClearColor[4] = { 0.2, 0.2, 0.9, 0.0 };
 static GLfloat NearClip = 5.0, FarClip = 25.0, ViewDist = 7.0;
 static double PrevTime = -1;
 
@@ -112,8 +113,7 @@ Draw(void)
 {
    if (Mode == FLICKER) {
       glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-   }
-   else {
+   } else {
       /* don't clear color buffer */
       glClear(GL_DEPTH_BUFFER_BIT);
       /* update Z buffer only */
@@ -147,9 +147,9 @@ Draw(void)
       glColor4fv(ClearColor);
       glBegin(GL_POLYGON);
       glVertex3f(-x, -x, z);
-      glVertex3f( x, -x, z);
-      glVertex3f( x,  x, z);
-      glVertex3f(-x,  x, z);
+      glVertex3f(x, -x, z);
+      glVertex3f(x, x, z);
+      glVertex3f(-x, x, z);
       glEnd();
       glEnable(GL_LIGHTING);
    }
@@ -178,23 +178,23 @@ Key(unsigned char key, int x, int y)
    (void) x;
    (void) y;
    switch (key) {
-      case 'a':
-         Anim = !Anim;
-         if (Anim)
-            glutIdleFunc(Idle);
-         else
-            glutIdleFunc(NULL);
-         PrevTime = -1;
-         break;
-      case 'm':
-         Mode = !Mode;
-         break;
-      case 'b':
-         MakeBoxes();
-         break;
-      case 27:
-         exit(0);
-         break;
+   case 'a':
+      Anim = !Anim;
+      if (Anim)
+         glutIdleFunc(Idle);
+      else
+         glutIdleFunc(NULL);
+      PrevTime = -1;
+      break;
+   case 'm':
+      Mode = !Mode;
+      break;
+   case 'b':
+      MakeBoxes();
+      break;
+   case 27:
+      exit(0);
+      break;
    }
    glutPostRedisplay();
 }
@@ -207,18 +207,18 @@ SpecialKey(int key, int x, int y)
    (void) x;
    (void) y;
    switch (key) {
-      case GLUT_KEY_UP:
-         Xrot -= step;
-         break;
-      case GLUT_KEY_DOWN:
-         Xrot += step;
-         break;
-      case GLUT_KEY_LEFT:
-         Yrot -= step;
-         break;
-      case GLUT_KEY_RIGHT:
-         Yrot += step;
-         break;
+   case GLUT_KEY_UP:
+      Xrot -= step;
+      break;
+   case GLUT_KEY_DOWN:
+      Xrot += step;
+      break;
+   case GLUT_KEY_LEFT:
+      Yrot -= step;
+      break;
+   case GLUT_KEY_RIGHT:
+      Yrot += step;
+      break;
    }
    glutPostRedisplay();
 }

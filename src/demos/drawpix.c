@@ -1,16 +1,16 @@
 
 /*
  * glDrawPixels demo/test/benchmark
- * 
+ *
  * Brian Paul   September 25, 1997  This file is in the public domain.
  */
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 #include <string.h>
-#include "glut_wrap.h"
 
+#include "glut_wrap.h"
 #include "readtex.h"
 
 #define IMAGE_FILE DEMOS_DATA_DIR "girl.rgb"
@@ -31,7 +31,8 @@ static GLboolean Dither = GL_TRUE;
 static int win = 0;
 
 
-static void Reset( void )
+static void
+Reset(void)
 {
    Xpos = Ypos = 20;
    DrawWidth = ImgWidth;
@@ -44,9 +45,10 @@ static void Reset( void )
 }
 
 
-static void Display( void )
+static void
+Display(void)
 {
-   glClear( GL_COLOR_BUFFER_BIT );
+   glClear(GL_COLOR_BUFFER_BIT);
 
 #if 0
    glRasterPos2i(Xpos, Ypos);
@@ -59,7 +61,7 @@ static void Display( void )
    glPixelStorei(GL_UNPACK_SKIP_PIXELS, SkipPixels);
    glPixelStorei(GL_UNPACK_SKIP_ROWS, SkipRows);
 
-   glPixelZoom( Xzoom, Yzoom );
+   glPixelZoom(Xzoom, Yzoom);
 
    if (Scissor)
       glEnable(GL_SCISSOR_TEST);
@@ -79,7 +81,8 @@ static void Display( void )
 }
 
 
-static void Benchmark( void )
+static void
+Benchmark(void)
 {
    int startTime, endTime;
    int draws = 500;
@@ -89,7 +92,7 @@ static void Benchmark( void )
    /* GL set-up */
    glPixelStorei(GL_UNPACK_SKIP_PIXELS, SkipPixels);
    glPixelStorei(GL_UNPACK_SKIP_ROWS, SkipRows);
-   glPixelZoom( Xzoom, Yzoom );
+   glPixelZoom(Xzoom, Yzoom);
    if (Scissor)
       glEnable(GL_SCISSOR_TEST);
    if (Fog)
@@ -107,7 +110,7 @@ static void Benchmark( void )
       glDrawPixels(DrawWidth, DrawHeight, ImgFormat, GL_UNSIGNED_BYTE, Image);
       draws++;
       endTime = glutGet(GLUT_ELAPSED_TIME);
-   } while (endTime - startTime < 4000);   /* 4 seconds */
+   } while (endTime - startTime < 4000); /* 4 seconds */
 
    /* GL clean-up */
    glDisable(GL_SCISSOR_TEST);
@@ -116,144 +119,148 @@ static void Benchmark( void )
    /* Results */
    seconds = (double) (endTime - startTime) / 1000.0;
    pixelsPerSecond = draws * DrawWidth * DrawHeight / seconds;
-   printf("Result:  %d draws in %f seconds = %f pixels/sec\n",
-          draws, seconds, pixelsPerSecond);
+   printf("Result:  %d draws in %f seconds = %f pixels/sec\n", draws, seconds,
+          pixelsPerSecond);
 }
 
 
-static void Reshape( int width, int height )
+static void
+Reshape(int width, int height)
 {
-   glViewport( 0, 0, width, height );
-   glMatrixMode( GL_PROJECTION );
+   glViewport(0, 0, width, height);
+   glMatrixMode(GL_PROJECTION);
    glLoadIdentity();
-   glOrtho( 0.0, width, 0.0, height, 0.0, 2.0 );
-   glMatrixMode( GL_MODELVIEW );
+   glOrtho(0.0, width, 0.0, height, 0.0, 2.0);
+   glMatrixMode(GL_MODELVIEW);
    glLoadIdentity();
 
-   glScissor(width/4, height/4, width/2, height/2);
+   glScissor(width / 4, height / 4, width / 2, height / 2);
 }
 
 
-static void Key( unsigned char key, int x, int y )
+static void
+Key(unsigned char key, int x, int y)
 {
    (void) x;
    (void) y;
    switch (key) {
-      case ' ':
-         Reset();
-         break;
-      case 'd':
-         Dither = !Dither;
-         if (Dither)
-            glEnable(GL_DITHER);
-         else
-            glDisable(GL_DITHER);
-         break;
-      case 'w':
-         if (DrawWidth > 0)
-            DrawWidth--;
-         break;
-      case 'W':
-         DrawWidth++;
-         break;
-      case 'h':
-         if (DrawHeight > 0)
-            DrawHeight--;
-         break;
-      case 'H':
-         DrawHeight++;
-         break;
-      case 'p':
-         if (SkipPixels > 0)
-             SkipPixels--;
-         break;
-      case 'P':
-         SkipPixels++;
-         break;
-      case 'r':
-         if (SkipRows > 0)
-             SkipRows--;
-         break;
-      case 'R':
-         SkipRows++;
-         break;
-      case 's':
-         Scissor = !Scissor;
-         break;
-      case 'x':
-         Xzoom -= 0.1;
-         break;
-      case 'X':
-         Xzoom += 0.1;
-         break;
-      case 'y':
-         Yzoom -= 0.1;
-         break;
-      case 'Y':
-         Yzoom += 0.1;
-         break;
-      case 'z':
-         Zpos -= 0.1;
-         printf("RasterPos Z = %g\n", Zpos);
-         break;
-      case 'Z':
-         Zpos += 0.1;
-         printf("RasterPos Z = %g\n", Zpos);
-         break;
-      case 'b':
-         Benchmark();
-         break;
-      case 'F':
-         Fog = !Fog;
-         printf("Fog %d\n", Fog);
-         break;
-      case 'f':
-         DrawFront = !DrawFront;
-         if (DrawFront)
-            glDrawBuffer(GL_FRONT);
-         else
-            glDrawBuffer(GL_BACK);
-         printf("glDrawBuffer(%s)\n", DrawFront ? "GL_FRONT" : "GL_BACK");
-         break;
-      case 27:
-         glutDestroyWindow(win);
-         exit(0);
-         break;
+   case ' ':
+      Reset();
+      break;
+   case 'd':
+      Dither = !Dither;
+      if (Dither)
+         glEnable(GL_DITHER);
+      else
+         glDisable(GL_DITHER);
+      break;
+   case 'w':
+      if (DrawWidth > 0)
+         DrawWidth--;
+      break;
+   case 'W':
+      DrawWidth++;
+      break;
+   case 'h':
+      if (DrawHeight > 0)
+         DrawHeight--;
+      break;
+   case 'H':
+      DrawHeight++;
+      break;
+   case 'p':
+      if (SkipPixels > 0)
+         SkipPixels--;
+      break;
+   case 'P':
+      SkipPixels++;
+      break;
+   case 'r':
+      if (SkipRows > 0)
+         SkipRows--;
+      break;
+   case 'R':
+      SkipRows++;
+      break;
+   case 's':
+      Scissor = !Scissor;
+      break;
+   case 'x':
+      Xzoom -= 0.1;
+      break;
+   case 'X':
+      Xzoom += 0.1;
+      break;
+   case 'y':
+      Yzoom -= 0.1;
+      break;
+   case 'Y':
+      Yzoom += 0.1;
+      break;
+   case 'z':
+      Zpos -= 0.1;
+      printf("RasterPos Z = %g\n", Zpos);
+      break;
+   case 'Z':
+      Zpos += 0.1;
+      printf("RasterPos Z = %g\n", Zpos);
+      break;
+   case 'b':
+      Benchmark();
+      break;
+   case 'F':
+      Fog = !Fog;
+      printf("Fog %d\n", Fog);
+      break;
+   case 'f':
+      DrawFront = !DrawFront;
+      if (DrawFront)
+         glDrawBuffer(GL_FRONT);
+      else
+         glDrawBuffer(GL_BACK);
+      printf("glDrawBuffer(%s)\n", DrawFront ? "GL_FRONT" : "GL_BACK");
+      break;
+   case 27:
+      glutDestroyWindow(win);
+      exit(0);
+      break;
    }
    glutPostRedisplay();
 }
 
 
-static void SpecialKey( int key, int x, int y )
+static void
+SpecialKey(int key, int x, int y)
 {
    (void) x;
    (void) y;
    switch (key) {
-      case GLUT_KEY_UP:
-         Ypos += 1;
-         break;
-      case GLUT_KEY_DOWN:
-         Ypos -= 1;
-         break;
-      case GLUT_KEY_LEFT:
-         Xpos -= 1;
-         break;
-      case GLUT_KEY_RIGHT:
-         Xpos += 1;
-         break;
+   case GLUT_KEY_UP:
+      Ypos += 1;
+      break;
+   case GLUT_KEY_DOWN:
+      Ypos -= 1;
+      break;
+   case GLUT_KEY_LEFT:
+      Xpos -= 1;
+      break;
+   case GLUT_KEY_RIGHT:
+      Xpos += 1;
+      break;
    }
    glutPostRedisplay();
 }
 
 
-static void Init( GLboolean ciMode, const char *filename )
+static void
+Init(GLboolean ciMode, const char *filename)
 {
-   static const GLfloat fogColor[4] = {0, 1, 0, 0};
+   static const GLfloat fogColor[4] = { 0, 1, 0, 0 };
 
    printf("GL_VERSION = %s\n", (char *) glGetString(GL_VERSION));
    printf("GL_RENDERER = %s\n", (char *) glGetString(GL_RENDERER));
 
-   Image = LoadRGBImage( filename, &ImgWidth, &ImgHeight, &ImgFormat );
+   Image = LoadRGBImage(filename, &ImgWidth, &ImgHeight, &ImgFormat);
    if (!Image) {
       printf("Couldn't read %s\n", filename);
       exit(0);
@@ -261,23 +268,23 @@ static void Init( GLboolean ciMode, const char *filename )
 
    if (ciMode) {
       /* Convert RGB image to grayscale */
-      GLubyte *indexImage = (GLubyte *) malloc( ImgWidth * ImgHeight );
+      GLubyte *indexImage = (GLubyte *) malloc(ImgWidth * ImgHeight);
       GLint i;
-      for (i=0; i<ImgWidth*ImgHeight; i++) {
-         int gray = Image[i*3] + Image[i*3+1] + Image[i*3+2];
+      for (i = 0; i < ImgWidth * ImgHeight; i++) {
+         int gray = Image[i * 3] + Image[i * 3 + 1] + Image[i * 3 + 2];
          indexImage[i] = gray / 3;
       }
       free(Image);
       Image = indexImage;
       ImgFormat = GL_COLOR_INDEX;
 
-      for (i=0;i<255;i++) {
+      for (i = 0; i < 255; i++) {
          float g = i / 255.0;
          glutSetColor(i, g, g, g);
       }
    }
 
-   printf("Loaded %d by %d image\n", ImgWidth, ImgHeight );
+   printf("Loaded %d by %d image\n", ImgWidth, ImgHeight);
 
    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
    glPixelStorei(GL_UNPACK_ROW_LENGTH, ImgWidth);
@@ -291,7 +298,8 @@ static void Init( GLboolean ciMode, const char *filename )
 }
 
 
-static void Usage(void)
+static void
+Usage(void)
 {
    printf("Keys:\n");
    printf("       SPACE  Reset Parameters\n");
@@ -313,7 +321,7 @@ static void Usage(void)
    printf("           F  Toggle GL_FOG\n");
    printf("           z  Decrease RasterPos Z\n");
    printf("           Z  Increase RasterPos Z\n");
-   
+
    printf("           f  Toggle front/back buffer drawing\n");
    printf("           b  Benchmark test\n");
    printf("         ESC  Exit\n");
@@ -322,16 +330,17 @@ static void Usage(void)
 }
 
 
-int main( int argc, char *argv[] )
+int
+main(int argc, char *argv[])
 {
    GLboolean ciMode = GL_FALSE;
    const char *filename = IMAGE_FILE;
    int i = 1;
 
-   glutInitWindowSize( 500, 400 );
-   glutInit( &argc, argv );
+   glutInitWindowSize(500, 400);
+   glutInit(&argc, argv);
 
-   if (argc > i && strcmp(argv[i], "-ci")==0) {
+   if (argc > i && strcmp(argv[i], "-ci") == 0) {
       ciMode = GL_TRUE;
       i++;
    }
@@ -340,19 +349,19 @@ int main( int argc, char *argv[] )
    }
 
    if (ciMode)
-      glutInitDisplayMode( GLUT_INDEX | GLUT_DOUBLE );
+      glutInitDisplayMode(GLUT_INDEX | GLUT_DOUBLE);
    else
-      glutInitDisplayMode( GLUT_RGB | GLUT_DOUBLE);
+      glutInitDisplayMode(GLUT_RGB | GLUT_DOUBLE);
 
    win = glutCreateWindow(argv[0]);
 
    Init(ciMode, filename);
    Usage();
 
-   glutReshapeFunc( Reshape );
-   glutKeyboardFunc( Key );
-   glutSpecialFunc( SpecialKey );
-   glutDisplayFunc( Display );
+   glutReshapeFunc(Reshape);
+   glutKeyboardFunc(Key);
+   glutSpecialFunc(SpecialKey);
+   glutDisplayFunc(Display);
 
    glutMainLoop();
    return 0;

@@ -12,12 +12,14 @@
  * 17 April 2003
  */
 
+#include "glad/gl.h"
+
 #include <assert.h>
-#include <string.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
-#include "glad/gl.h"
+#include <string.h>
+
 #include "glut_wrap.h"
 
 
@@ -74,12 +76,11 @@ Redisplay(void)
    /* update light position */
    normalize(vec, lightPos);
    glLightfv(GL_LIGHT0, GL_POSITION, vec);
-   
+
    if (pixelLight) {
       glUseProgram(program);
       glDisable(GL_LIGHTING);
-   }
-   else {
+   } else {
       glUseProgram(0);
       glEnable(GL_LIGHTING);
    }
@@ -99,10 +100,10 @@ Redisplay(void)
    if (anim) {
       GLint t = glutGet(GLUT_ELAPSED_TIME);
       if (t - t0 >= 5000) {
-         GLfloat seconds =(GLfloat)(t - t0) / 1000.0f;
+         GLfloat seconds = (GLfloat) (t - t0) / 1000.0f;
          GLfloat fps = frames / seconds;
-         printf("%d frames in %6.3f seconds = %6.3f FPS\n",
-                frames, seconds, fps);
+         printf("%d frames in %6.3f seconds = %6.3f FPS\n", frames, seconds,
+                fps);
          fflush(stdout);
          t0 = t;
          frames = 0;
@@ -147,10 +148,10 @@ CleanUp(void)
 static void
 Key(unsigned char key, int x, int y)
 {
-  (void) x;
-  (void) y;
+   (void) x;
+   (void) y;
 
-   switch(key) {
+   switch (key) {
    case ' ':
    case 'a':
       anim = !anim;
@@ -199,10 +200,10 @@ SpecialKey(int key, int x, int y)
 {
    const GLfloat step = 3.0f;
 
-  (void) x;
-  (void) y;
+   (void) x;
+   (void) y;
 
-   switch(key) {
+   switch (key) {
    case GLUT_KEY_UP:
       xRot -= step;
       break;
@@ -237,8 +238,7 @@ TestFunctions(void)
       glGetAttachedShaders(program, 20, &count, shaders);
       for (i = 0; i < count; i++) {
          printf("Attached: %u\n", shaders[i]);
-         assert(shaders[i] == fragShader ||
-                shaders[i] == vertShader);
+         assert(shaders[i] == fragShader || shaders[i] == vertShader);
       }
    }
 
@@ -264,8 +264,8 @@ TestFunctions(void)
          GLenum type;
          char name[100];
          glGetActiveUniform(program, i, 100, &len, &size, &type, name);
-         printf("  %d: %s nameLen=%d size=%d type=0x%x\n",
-                i, name, len, size, type);
+         printf("  %d: %s nameLen=%d size=%d type=0x%x\n", i, name, len, size,
+                type);
       }
    }
 }
@@ -285,15 +285,12 @@ MakeTexture(void)
    for (i = 0; i < SZ0; i++) {
       for (j = 0; j < SZ0; j++) {
          for (k = 0; k < SZ0; k++) {
-            if ((i/8 + j/8 + k/8) & 1) {
-               image0[i][j][k][0] = 
-               image0[i][j][k][1] = 
-               image0[i][j][k][2] = 200;
-            }
-            else {
-               image0[i][j][k][0] = 
-               image0[i][j][k][1] = 
-               image0[i][j][k][2] = 100;
+            if ((i / 8 + j / 8 + k / 8) & 1) {
+               image0[i][j][k][0] = image0[i][j][k][1] = image0[i][j][k][2] =
+                  200;
+            } else {
+               image0[i][j][k][0] = image0[i][j][k][1] = image0[i][j][k][2] =
+                  100;
             }
             image0[i][j][k][3] = 255;
          }
@@ -304,12 +301,11 @@ MakeTexture(void)
    for (i = 0; i < SZ1; i++) {
       for (j = 0; j < SZ1; j++) {
          for (k = 0; k < SZ1; k++) {
-            if ((i/8 + j/8 + k/8) & 1) {
+            if ((i / 8 + j / 8 + k / 8) & 1) {
                image1[i][j][k][0] = 0;
                image1[i][j][k][1] = 250;
                image1[i][j][k][2] = 0;
-            }
-            else {
+            } else {
                image1[i][j][k][0] = 0;
                image1[i][j][k][1] = 200;
                image1[i][j][k][2] = 0;
@@ -321,20 +317,20 @@ MakeTexture(void)
 
    glActiveTexture(GL_TEXTURE2); /* unit 2 */
    glBindTexture(GL_TEXTURE_2D, 42);
-   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, SZ0, SZ0, 0,
-                GL_RGBA, GL_UNSIGNED_BYTE, image0);
-   glTexImage2D(GL_TEXTURE_2D, 1, GL_RGBA, SZ1, SZ1, 0,
-                GL_RGBA, GL_UNSIGNED_BYTE, image1);
+   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, SZ0, SZ0, 0, GL_RGBA,
+                GL_UNSIGNED_BYTE, image0);
+   glTexImage2D(GL_TEXTURE_2D, 1, GL_RGBA, SZ1, SZ1, 0, GL_RGBA,
+                GL_UNSIGNED_BYTE, image1);
    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 1);
    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
    glActiveTexture(GL_TEXTURE4); /* unit 4 */
    glBindTexture(GL_TEXTURE_3D, 43);
-   glTexImage3D(GL_TEXTURE_3D, 0, GL_RGBA, SZ0, SZ0, SZ0, 0,
-                GL_RGBA, GL_UNSIGNED_BYTE, image0);
-   glTexImage3D(GL_TEXTURE_3D, 1, GL_RGBA, SZ1, SZ1, SZ1, 0,
-                GL_RGBA, GL_UNSIGNED_BYTE, image1);
+   glTexImage3D(GL_TEXTURE_3D, 0, GL_RGBA, SZ0, SZ0, SZ0, 0, GL_RGBA,
+                GL_UNSIGNED_BYTE, image0);
+   glTexImage3D(GL_TEXTURE_3D, 1, GL_RGBA, SZ1, SZ1, SZ1, 0, GL_RGBA,
+                GL_UNSIGNED_BYTE, image1);
    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAX_LEVEL, 1);
    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -371,14 +367,17 @@ MakeRect(void)
    glNewList(RectList, GL_COMPILE);
    glNormal3f(0, 0, 1);
    glBegin(GL_POLYGON);
-   VertAttrib(CoordAttrib, 0, 0);   glVertex2f(-2, -2);
-   VertAttrib(CoordAttrib, 1, 0);   glVertex2f( 2, -2);
-   VertAttrib(CoordAttrib, 1, 1);   glVertex2f( 2,  2);
-   VertAttrib(CoordAttrib, 0, 1);   glVertex2f(-2,  2);
-   glEnd();    /* XXX omit this and crash! */
+   VertAttrib(CoordAttrib, 0, 0);
+   glVertex2f(-2, -2);
+   VertAttrib(CoordAttrib, 1, 0);
+   glVertex2f(2, -2);
+   VertAttrib(CoordAttrib, 1, 1);
+   glVertex2f(2, 2);
+   VertAttrib(CoordAttrib, 0, 1);
+   glVertex2f(-2, 2);
+   glEnd(); /* XXX omit this and crash! */
    glEndList();
 }
-
 
 
 static void
@@ -407,9 +406,9 @@ LoadAndCompileShader(GLuint shader, const char *text)
 static void
 ReadShader(GLuint shader, const char *filename)
 {
-   const int max = 100*1000;
+   const int max = 100 * 1000;
    int n;
-   char *buffer = (char*) malloc(max);
+   char *buffer = (char *) malloc(max);
    FILE *f = fopen(filename, "r");
    if (!f) {
       fprintf(stderr, "fslight: Unable to open shader file %s\n", filename);
@@ -491,14 +490,14 @@ Init(void)
    uDiffuse = glGetUniformLocation(program, "diffuse");
    uSpecular = glGetUniformLocation(program, "specular");
    uTexture = glGetUniformLocation(program, "texture");
-   printf("DiffusePos %d  SpecularPos %d  TexturePos %d\n",
-          uDiffuse, uSpecular, uTexture);
+   printf("DiffusePos %d  SpecularPos %d  TexturePos %d\n", uDiffuse, uSpecular,
+          uTexture);
 
    glUniform4fv(uDiffuse, 1, diffuse);
    glUniform4fv(uSpecular, 1, specular);
    /*   assert(glGetError() == 0);*/
 #if TEXTURE
-   glUniform1i(uTexture, 2);  /* use texture unit 2 */
+   glUniform1i(uTexture, 2); /* use texture unit 2 */
 #endif
    /*assert(glGetError() == 0);*/
 
@@ -510,8 +509,7 @@ Init(void)
       if (i != CoordAttrib) {
          printf("Hmmm, NVIDIA bug?\n");
          CoordAttrib = i;
-      }
-      else {
+      } else {
          printf("Mesa bind attrib: coord = %d\n", i);
       }
    }
@@ -535,14 +533,14 @@ Init(void)
    MakeTexture();
 #endif
 
-   printf("GL_RENDERER = %s\n",(const char *) glGetString(GL_RENDERER));
+   printf("GL_RENDERER = %s\n", (const char *) glGetString(GL_RENDERER));
    printf("Press p to toggle between per-pixel and per-vertex lighting\n");
 
    /* test glGetShaderSource() */
    if (0) {
       GLsizei len = strlen(fragShaderText) + 1;
       GLsizei lenOut;
-      GLchar *src =(GLchar *) malloc(len * sizeof(GLchar));
+      GLchar *src = (GLchar *) malloc(len * sizeof(GLchar));
       glGetShaderSource(fragShader, 0, NULL, src);
       glGetShaderSource(fragShader, len, &lenOut, src);
       assert(len == lenOut + 1);
@@ -579,11 +577,9 @@ ParseOptions(int argc, char *argv[])
    for (i = 1; i < argc; i++) {
       if (strcmp(argv[i], "-fs") == 0) {
          FragProgFile = argv[++i];
-      }
-      else if (strcmp(argv[i], "-vs") == 0) {
+      } else if (strcmp(argv[i], "-vs") == 0) {
          VertProgFile = argv[++i];
-      }
-      else {
+      } else {
          fprintf(stderr, "unknown option %s\n", argv[i]);
          break;
       }
@@ -611,5 +607,3 @@ main(int argc, char *argv[])
    gladLoaderUnloadGL();
    return 0;
 }
-
-

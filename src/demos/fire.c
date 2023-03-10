@@ -7,14 +7,15 @@
  */
 
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
-#include <time.h>
 #include <string.h>
+#include <time.h>
 
 #ifdef _WIN32
 #include <windows.h>
+
 #include <mmsystem.h>
 #endif
 
@@ -25,45 +26,51 @@
 #define M_PI 3.1415926535
 #endif
 
-#define vinit(a,i,j,k) {\
-  (a)[0]=i;\
-  (a)[1]=j;\
-  (a)[2]=k;\
-}
+#define vinit(a, i, j, k) \
+   {                      \
+      (a)[0] = i;         \
+      (a)[1] = j;         \
+      (a)[2] = k;         \
+   }
 
-#define vinit4(a,i,j,k,w) {\
-  (a)[0]=i;\
-  (a)[1]=j;\
-  (a)[2]=k;\
-  (a)[3]=w;\
-}
+#define vinit4(a, i, j, k, w) \
+   {                          \
+      (a)[0] = i;             \
+      (a)[1] = j;             \
+      (a)[2] = k;             \
+      (a)[3] = w;             \
+   }
 
 
-#define vadds(a,dt,b) {\
-  (a)[0]+=(dt)*(b)[0];\
-  (a)[1]+=(dt)*(b)[1];\
-  (a)[2]+=(dt)*(b)[2];\
-}
+#define vadds(a, dt, b)        \
+   {                           \
+      (a)[0] += (dt) * (b)[0]; \
+      (a)[1] += (dt) * (b)[1]; \
+      (a)[2] += (dt) * (b)[2]; \
+   }
 
-#define vequ(a,b) {\
-  (a)[0]=(b)[0];\
-  (a)[1]=(b)[1];\
-  (a)[2]=(b)[2];\
-}
+#define vequ(a, b)     \
+   {                   \
+      (a)[0] = (b)[0]; \
+      (a)[1] = (b)[1]; \
+      (a)[2] = (b)[2]; \
+   }
 
-#define vinter(a,dt,b,c) {\
-  (a)[0]=(dt)*(b)[0]+(1.0-dt)*(c)[0];\
-  (a)[1]=(dt)*(b)[1]+(1.0-dt)*(c)[1];\
-  (a)[2]=(dt)*(b)[2]+(1.0-dt)*(c)[2];\
-}
+#define vinter(a, dt, b, c)                         \
+   {                                                \
+      (a)[0] = (dt) * (b)[0] + (1.0 - dt) * (c)[0]; \
+      (a)[1] = (dt) * (b)[1] + (1.0 - dt) * (c)[1]; \
+      (a)[2] = (dt) * (b)[2] + (1.0 - dt) * (c)[2]; \
+   }
 
-#define clamp(a)        ((a) < 0.0 ? 0.0 : ((a) < 1.0 ? (a) : 1.0))
+#define clamp(a) ((a) < 0.0 ? 0.0 : ((a) < 1.0 ? (a) : 1.0))
 
-#define vclamp(v) {\
-  (v)[0]=clamp((v)[0]);\
-  (v)[1]=clamp((v)[1]);\
-  (v)[2]=clamp((v)[2]);\
-}
+#define vclamp(v)             \
+   {                          \
+      (v)[0] = clamp((v)[0]); \
+      (v)[1] = clamp((v)[1]); \
+      (v)[2] = clamp((v)[2]); \
+   }
 
 static int WIDTH = 640;
 static int HEIGHT = 480;
@@ -72,25 +79,23 @@ static GLint T0 = 0;
 static GLint Frames = 0;
 static GLint NiceFog = 1;
 
-#define DIMP 20.0
+#define DIMP  20.0
 #define DIMTP 16.0
 
 #define RIDCOL 0.4
 
-#define NUMTREE 50
-#define TREEINR 2.5
+#define NUMTREE  50
+#define TREEINR  2.5
 #define TREEOUTR 8.0
 
 #define AGRAV -9.8
 
-typedef struct
-{
+typedef struct {
    int age;
    float p[3][3];
    float v[3];
    float c[3][4];
-}
-part;
+} part;
 
 static float treepos[NUMTREE][3];
 
@@ -100,18 +105,13 @@ static float blu2[3] = { 1.0, 1.0, 0.0 };
 
 static float fogcolor[4] = { 1.0, 1.0, 1.0, 1.0 };
 
-static float q[4][3] = {
-   {-DIMP, 0.0, -DIMP},
-   {DIMP, 0.0, -DIMP},
-   {DIMP, 0.0, DIMP},
-   {-DIMP, 0.0, DIMP}
-};
+static float q[4][3] = { { -DIMP, 0.0, -DIMP },
+                         { DIMP, 0.0, -DIMP },
+                         { DIMP, 0.0, DIMP },
+                         { -DIMP, 0.0, DIMP } };
 
 static float qt[4][2] = {
-   {-DIMTP, -DIMTP},
-   {DIMTP, -DIMTP},
-   {DIMTP, DIMTP},
-   {-DIMTP, DIMTP}
+   { -DIMTP, -DIMTP }, { DIMTP, -DIMTP }, { DIMTP, DIMTP }, { -DIMTP, DIMTP }
 };
 
 static int win = 0;
@@ -143,7 +143,7 @@ vrnd(void)
 }
 
 static void
-setnewpart(part * p)
+setnewpart(part *p)
 {
    float a, v[3], *c;
 
@@ -153,30 +153,30 @@ setnewpart(part * p)
 
    vinit(v, sin(a) * eject_r * vrnd(), 0.15, cos(a) * eject_r * vrnd());
    vinit(p->p[0], v[0] + vrnd() * ridtri, v[1] + vrnd() * ridtri,
-	 v[2] + vrnd() * ridtri);
+         v[2] + vrnd() * ridtri);
    vinit(p->p[1], v[0] + vrnd() * ridtri, v[1] + vrnd() * ridtri,
-	 v[2] + vrnd() * ridtri);
+         v[2] + vrnd() * ridtri);
    vinit(p->p[2], v[0] + vrnd() * ridtri, v[1] + vrnd() * ridtri,
-	 v[2] + vrnd() * ridtri);
+         v[2] + vrnd() * ridtri);
 
    vinit(p->v, v[0] * eject_vl / (eject_r / 2),
-	 vrnd() * eject_vy + eject_vy / 2, v[2] * eject_vl / (eject_r / 2));
+         vrnd() * eject_vy + eject_vy / 2, v[2] * eject_vl / (eject_r / 2));
 
    c = blu;
 
    vinit4(p->c[0], c[0] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
-	  c[1] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
-	  c[2] * ((1.0 - RIDCOL) + vrnd() * RIDCOL), 1.0);
+          c[1] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
+          c[2] * ((1.0 - RIDCOL) + vrnd() * RIDCOL), 1.0);
    vinit4(p->c[1], c[0] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
-	  c[1] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
-	  c[2] * ((1.0 - RIDCOL) + vrnd() * RIDCOL), 1.0);
+          c[1] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
+          c[2] * ((1.0 - RIDCOL) + vrnd() * RIDCOL), 1.0);
    vinit4(p->c[2], c[0] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
-	  c[1] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
-	  c[2] * ((1.0 - RIDCOL) + vrnd() * RIDCOL), 1.0);
+          c[1] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
+          c[2] * ((1.0 - RIDCOL) + vrnd() * RIDCOL), 1.0);
 }
 
 static void
-setpart(part * p)
+setpart(part *p)
 {
    float fact;
 
@@ -197,8 +197,7 @@ setpart(part * p)
       vequ(p->c[0], blu2);
       vequ(p->c[1], blu2);
       vequ(p->c[2], blu2);
-   }
-   else {
+   } else {
       fact = 1.0 / maxage;
       vadds(p->c[0], fact, blu2);
       vclamp(p->c[0]);
@@ -244,7 +243,6 @@ drawtree(float x, float y, float z)
    glVertex3f(x, y + 3.0, z - 1.5);
 
    glEnd();
-
 }
 
 static void
@@ -326,10 +324,10 @@ printhelp(void)
    glRasterPos2i(60, 90);
    if (joyavailable)
       printstring(GLUT_BITMAP_TIMES_ROMAN_24,
-		  "j - Toggle jostick control (Joystick control available)");
+                  "j - Toggle jostick control (Joystick control available)");
    else
       printstring(GLUT_BITMAP_TIMES_ROMAN_24,
-		  "(No Joystick control available)");
+                  "(No Joystick control available)");
 }
 
 static void
@@ -347,31 +345,29 @@ dojoy(void)
       joyavailable = 1;
 
       if (max[0] < joy.wXpos)
-	 max[0] = joy.wXpos;
+         max[0] = joy.wXpos;
       if (min[0] > joy.wXpos)
-	 min[0] = joy.wXpos;
+         min[0] = joy.wXpos;
       center[0] = (max[0] + min[0]) / 2;
 
       if (max[1] < joy.wYpos)
-	 max[1] = joy.wYpos;
+         max[1] = joy.wYpos;
       if (min[1] > joy.wYpos)
-	 min[1] = joy.wYpos;
+         min[1] = joy.wYpos;
       center[1] = (max[1] + min[1]) / 2;
 
       if (joyactive) {
-	 if (fabs(center[0] - (float) joy.wXpos) > 0.1 * (max[0] - min[0]))
-	    alpha +=
-	       2.5 * (center[0] - (float) joy.wXpos) / (max[0] - min[0]);
-	 if (fabs(center[1] - (float) joy.wYpos) > 0.1 * (max[1] - min[1]))
-	    beta += 2.5 * (center[1] - (float) joy.wYpos) / (max[1] - min[1]);
+         if (fabs(center[0] - (float) joy.wXpos) > 0.1 * (max[0] - min[0]))
+            alpha += 2.5 * (center[0] - (float) joy.wXpos) / (max[0] - min[0]);
+         if (fabs(center[1] - (float) joy.wYpos) > 0.1 * (max[1] - min[1]))
+            beta += 2.5 * (center[1] - (float) joy.wYpos) / (max[1] - min[1]);
 
-	 if (joy.wButtons & JOY_BUTTON1)
-	    v += 0.01;
-	 if (joy.wButtons & JOY_BUTTON2)
-	    v -= 0.01;
+         if (joy.wButtons & JOY_BUTTON1)
+            v += 0.01;
+         if (joy.wButtons & JOY_BUTTON2)
+            v -= 0.01;
       }
-   }
-   else
+   } else
       joyavailable = 0;
 #endif
 }
@@ -408,9 +404,8 @@ drawfire(void)
 
    glPushMatrix();
    calcposobs();
-   gluLookAt(obs[0], obs[1], obs[2],
-	     obs[0] + dir[0], obs[1] + dir[1], obs[2] + dir[2],
-	     0.0, 1.0, 0.0);
+   gluLookAt(obs[0], obs[1], obs[2], obs[0] + dir[0], obs[1] + dir[1],
+             obs[2] + dir[2], 0.0, 1.0, 0.0);
 
    glColor4f(1.0, 1.0, 1.0, 1.0);
 
@@ -438,10 +433,14 @@ drawfire(void)
       glBegin(GL_QUADS);
       for (y = -DIMP; y < DIMP; y += 1.0) {
          for (x = -DIMP; x < DIMP; x += 1.0) {
-            glTexCoord2f(0, 0);   glVertex3f(x, 0, y);
-            glTexCoord2f(1, 0);   glVertex3f(x+dx, 0, y);
-            glTexCoord2f(1, 1);   glVertex3f(x+dx, 0, y+dy);
-            glTexCoord2f(0, 1);   glVertex3f(x, 0, y+dy);
+            glTexCoord2f(0, 0);
+            glVertex3f(x, 0, y);
+            glTexCoord2f(1, 0);
+            glVertex3f(x + dx, 0, y);
+            glTexCoord2f(1, 1);
+            glVertex3f(x + dx, 0, y + dy);
+            glTexCoord2f(0, 1);
+            glVertex3f(x, 0, y + dy);
          }
       }
       glEnd();
@@ -463,14 +462,14 @@ drawfire(void)
    if (shadows) {
       glBegin(GL_TRIANGLES);
       for (j = 0; j < np; j++) {
-	 glColor4f(black[0], black[1], black[2], p[j].c[0][3]);
-	 glVertex3f(p[j].p[0][0], 0.1, p[j].p[0][2]);
+         glColor4f(black[0], black[1], black[2], p[j].c[0][3]);
+         glVertex3f(p[j].p[0][0], 0.1, p[j].p[0][2]);
 
-	 glColor4f(black[0], black[1], black[2], p[j].c[1][3]);
-	 glVertex3f(p[j].p[1][0], 0.1, p[j].p[1][2]);
+         glColor4f(black[0], black[1], black[2], p[j].c[1][3]);
+         glVertex3f(p[j].p[1][0], 0.1, p[j].p[1][2]);
 
-	 glColor4f(black[0], black[1], black[2], p[j].c[2][3]);
-	 glVertex3f(p[j].p[2][0], 0.1, p[j].p[2][2]);
+         glColor4f(black[0], black[1], black[2], p[j].c[2][3]);
+         glVertex3f(p[j].p[2][0], 0.1, p[j].p[2][2]);
       }
       glEnd();
    }
@@ -506,7 +505,7 @@ drawfire(void)
    printstring(GLUT_BITMAP_HELVETICA_18, frbuf);
    glRasterPos2i(370, 470);
    printstring(GLUT_BITMAP_HELVETICA_10,
-	       "Fire V1.5 Written by David Bucciarelli (tech.hmw@plus.it)");
+               "Fire V1.5 Written by David Bucciarelli (tech.hmw@plus.it)");
 
    if (help)
       printhelp();
@@ -626,7 +625,7 @@ inittextures(void)
    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
-		   GL_LINEAR_MIPMAP_LINEAR);
+                   GL_LINEAR_MIPMAP_LINEAR);
    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
@@ -634,41 +633,39 @@ inittextures(void)
    glGenTextures(1, &treeid);
    glBindTexture(GL_TEXTURE_2D, treeid);
 
-   if (1)
-   {
+   if (1) {
       int w, h;
       GLenum format;
       int x, y;
-      GLubyte *image = LoadRGBImage(DEMOS_DATA_DIR "tree3.rgb",
-				    &w, &h, &format);
+      GLubyte *image =
+         LoadRGBImage(DEMOS_DATA_DIR "tree3.rgb", &w, &h, &format);
 
       if (!image) {
-	 fprintf(stderr, "Error reading a texture.\n");
-	 exit(-1);
+         fprintf(stderr, "Error reading a texture.\n");
+         exit(-1);
       }
 
       for (y = 0; y < 128; y++)
-	 for (x = 0; x < 128; x++) {
-	    tex[x][y][0] = image[(y + x * 128) * 3];
-	    tex[x][y][1] = image[(y + x * 128) * 3 + 1];
-	    tex[x][y][2] = image[(y + x * 128) * 3 + 2];
-	    if ((tex[x][y][0] == tex[x][y][1]) &&
-		(tex[x][y][1] == tex[x][y][2]) && (tex[x][y][2] == 255))
-	       tex[x][y][3] = 0;
-	    else
-	       tex[x][y][3] = 255;
-	 }
+         for (x = 0; x < 128; x++) {
+            tex[x][y][0] = image[(y + x * 128) * 3];
+            tex[x][y][1] = image[(y + x * 128) * 3 + 1];
+            tex[x][y][2] = image[(y + x * 128) * 3 + 2];
+            if ((tex[x][y][0] == tex[x][y][1]) &&
+                (tex[x][y][1] == tex[x][y][2]) && (tex[x][y][2] == 255))
+               tex[x][y][3] = 0;
+            else
+               tex[x][y][3] = 255;
+         }
 
       if ((gluerr = gluBuild2DMipmaps(GL_TEXTURE_2D, 4, 128, 128, GL_RGBA,
-				      GL_UNSIGNED_BYTE, (GLvoid *) (tex)))) {
-	 fprintf(stderr, "GLULib%s\n", (char *) gluErrorString(gluerr));
-	 exit(-1);
+                                      GL_UNSIGNED_BYTE, (GLvoid *) (tex)))) {
+         fprintf(stderr, "GLULib%s\n", (char *) gluErrorString(gluerr));
+         exit(-1);
       }
-   }
-   else {
+   } else {
       if (!LoadRGBMipmaps(DEMOS_DATA_DIR "tree2.rgba", GL_RGBA)) {
-	 fprintf(stderr, "Error reading a texture.\n");
-	 exit(-1);
+         fprintf(stderr, "Error reading a texture.\n");
+         exit(-1);
       }
    }
 
@@ -676,7 +673,7 @@ inittextures(void)
    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
-		   GL_LINEAR_MIPMAP_LINEAR);
+                   GL_LINEAR_MIPMAP_LINEAR);
    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
@@ -690,12 +687,11 @@ inittree(void)
 
    for (i = 0; i < NUMTREE; i++)
       do {
-	 treepos[i][0] = vrnd() * TREEOUTR * 2.0 - TREEOUTR;
-	 treepos[i][1] = 0.0;
-	 treepos[i][2] = vrnd() * TREEOUTR * 2.0 - TREEOUTR;
-	 dist =
-	    sqrt(treepos[i][0] * treepos[i][0] +
-		 treepos[i][2] * treepos[i][2]);
+         treepos[i][0] = vrnd() * TREEOUTR * 2.0 - TREEOUTR;
+         treepos[i][1] = 0.0;
+         treepos[i][2] = vrnd() * TREEOUTR * 2.0 - TREEOUTR;
+         dist =
+            sqrt(treepos[i][0] * treepos[i][0] + treepos[i][2] * treepos[i][2]);
       } while ((dist < TREEINR) || (dist > TREEOUTR));
 }
 
@@ -705,7 +701,7 @@ main(int ac, char **av)
    int i;
 
    fprintf(stderr,
-	   "Fire V1.5\nWritten by David Bucciarelli (tech.hmw@plus.it)\n");
+           "Fire V1.5\nWritten by David Bucciarelli (tech.hmw@plus.it)\n");
 
    /* Default settings */
 

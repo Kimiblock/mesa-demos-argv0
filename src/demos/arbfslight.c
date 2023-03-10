@@ -10,10 +10,11 @@
  * 17 April 2003
  */
 
+#include "glad/gl.h"
+
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
-#include "glad/gl.h"
 #include "glut_wrap.h"
 
 static GLfloat diffuse[4] = { 0.5f, 0.5f, 1.0f, 1.0f };
@@ -40,7 +41,7 @@ static GLint frames = 0;
 static GLfloat xRot = 0.0f, yRot = 0.0f;
 
 static void
-normalize(GLfloat * dst, const GLfloat * src)
+normalize(GLfloat *dst, const GLfloat *src)
 {
    GLfloat len = sqrt(src[0] * src[0] + src[1] * src[1] + src[2] * src[2]);
    dst[0] = src[0] / len;
@@ -60,8 +61,7 @@ Redisplay(void)
       normalize(vec, lightPos);
       glUniform3fvARB(uLightPos, 1, vec);
       glDisable(GL_LIGHTING);
-   }
-   else {
+   } else {
       glUseProgramObjectARB(0);
       glLightfv(GL_LIGHT0, GL_POSITION, lightPos);
       glEnable(GL_LIGHTING);

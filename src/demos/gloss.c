@@ -17,26 +17,27 @@
  */
 
 
+#include "glad/gl.h"
+
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 #include <string.h>
-#include "glad/gl.h"
-#include "glut_wrap.h"
 
+#include "glut_wrap.h"
 #include "readtex.h"
 #include "trackball.h"
 
 
 #define SPECULAR_TEXTURE_FILE DEMOS_DATA_DIR "reflect.rgb"
-#define BASE_TEXTURE_FILE DEMOS_DATA_DIR "tile.rgb"
+#define BASE_TEXTURE_FILE     DEMOS_DATA_DIR "tile.rgb"
 
 /* Menu items */
 #define DO_SPEC_TEXTURE 1
-#define OBJECT 2
-#define ANIMATE 3
-#define QUIT 100
+#define OBJECT          2
+#define ANIMATE         3
+#define QUIT            100
 
 /* for convolution */
 #define FILTER_SIZE 7
@@ -52,7 +53,7 @@ static float CurQuat[4] = { 0, 0, 0, 1 };
 
 static GLfloat Black[4] = { 0, 0, 0, 0 };
 static GLfloat White[4] = { 1, 1, 1, 1 };
-static GLfloat Diffuse[4] = { .3, .3, 1.0, 1.0 };  /* blue */
+static GLfloat Diffuse[4] = { .3, .3, 1.0, 1.0 }; /* blue */
 static GLfloat Shininess = 6;
 
 static GLuint BaseTexture, SpecularTexture;
@@ -67,9 +68,10 @@ static GLint T0 = 0;
 static GLint Frames = 0;
 
 
-static void Idle( void )
+static void
+Idle(void)
 {
-   static const float yAxis[3] = {0, 1, 0};
+   static const float yAxis[3] = { 0, 1, 0 };
    static double t0 = -1.;
    float quat[4];
    double dt, t = glutGet(GLUT_ELAPSED_TIME) / 1000.0;
@@ -85,11 +87,12 @@ static void Idle( void )
 }
 
 
-static void Display( void )
+static void
+Display(void)
 {
    GLfloat rot[4][4];
 
-   glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
+   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
    glPushMatrix();
    build_rotmatrix(rot, CurQuat);
@@ -104,7 +107,7 @@ static void Display( void )
 
    /* Second pass: specular lighting with reflection texture */
    glEnable(GL_POLYGON_OFFSET_FILL);
-   glBlendFunc(GL_ONE, GL_ONE);  /* add */
+   glBlendFunc(GL_ONE, GL_ONE); /* add */
    glEnable(GL_BLEND);
    glMaterialfv(GL_FRONT, GL_DIFFUSE, Black);
    glMaterialfv(GL_FRONT, GL_SPECULAR, White);
@@ -112,8 +115,7 @@ static void Display( void )
       glBindTexture(GL_TEXTURE_2D, SpecularTexture);
       glEnable(GL_TEXTURE_GEN_S);
       glEnable(GL_TEXTURE_GEN_T);
-   }
-   else {
+   } else {
       glDisable(GL_TEXTURE_2D);
    }
    glCallList(Object);
@@ -141,87 +143,87 @@ static void Display( void )
 }
 
 
-static void Reshape( int width, int height )
+static void
+Reshape(int width, int height)
 {
    GLfloat h = 30.0;
    GLfloat w = h * width / height;
    WinWidth = width;
    WinHeight = height;
-   glViewport( 0, 0, width, height );
-   glMatrixMode( GL_PROJECTION );
+   glViewport(0, 0, width, height);
+   glMatrixMode(GL_PROJECTION);
    glLoadIdentity();
-   glFrustum( -w, w, -h, h, 150.0, 500.0 );
-   glMatrixMode( GL_MODELVIEW );
+   glFrustum(-w, w, -h, h, 150.0, 500.0);
+   glMatrixMode(GL_MODELVIEW);
    glLoadIdentity();
-   glTranslatef( 0.0, 0.0, -380.0 );
+   glTranslatef(0.0, 0.0, -380.0);
 }
 
 
-static void ToggleAnimate(void)
+static void
+ToggleAnimate(void)
 {
    Animate = !Animate;
    if (Animate) {
-      glutIdleFunc( Idle );
+      glutIdleFunc(Idle);
       T0 = glutGet(GLUT_ELAPSED_TIME);
       Frames = 0;
-   }
-   else {
-      glutIdleFunc( NULL );
+   } else {
+      glutIdleFunc(NULL);
    }
 }
 
 
-static void ModeMenu(int entry)
+static void
+ModeMenu(int entry)
 {
-   if (entry==ANIMATE) {
+   if (entry == ANIMATE) {
       ToggleAnimate();
-   }
-   else if (entry==DO_SPEC_TEXTURE) {
+   } else if (entry == DO_SPEC_TEXTURE) {
       DoSpecTexture = !DoSpecTexture;
-   }
-   else if (entry==OBJECT) {
+   } else if (entry == OBJECT) {
       if (Object == TeapotObj)
          Object = CylinderObj;
       else
          Object = TeapotObj;
-   }
-   else if (entry==QUIT) {
+   } else if (entry == QUIT) {
       exit(0);
    }
    glutPostRedisplay();
 }
 
 
-static void Key( unsigned char key, int x, int y )
+static void
+Key(unsigned char key, int x, int y)
 {
    (void) x;
    (void) y;
    switch (key) {
-      case 's':
-         Shininess--;
-         if (Shininess < 0.0)
-            Shininess = 0.0;
-         glMaterialf(GL_FRONT, GL_SHININESS, Shininess);
-         printf("Shininess = %g\n", Shininess);
-         break;
-      case 'S':
-         Shininess++;
-         if (Shininess > 128.0)
-            Shininess = 128.0;
-         glMaterialf(GL_FRONT, GL_SHININESS, Shininess);
-         printf("Shininess = %g\n", Shininess);
-         break;
-      case 'a':
-      case ' ':
-         ToggleAnimate();
-         break;
-      case 'n':
-         Idle();
-         break;
-      case 27:
-         glutDestroyWindow(Win);
-         exit(0);
-         break;
+   case 's':
+      Shininess--;
+      if (Shininess < 0.0)
+         Shininess = 0.0;
+      glMaterialf(GL_FRONT, GL_SHININESS, Shininess);
+      printf("Shininess = %g\n", Shininess);
+      break;
+   case 'S':
+      Shininess++;
+      if (Shininess > 128.0)
+         Shininess = 128.0;
+      glMaterialf(GL_FRONT, GL_SHININESS, Shininess);
+      printf("Shininess = %g\n", Shininess);
+      break;
+   case 'a':
+   case ' ':
+      ToggleAnimate();
+      break;
+   case 'n':
+      Idle();
+      break;
+   case 27:
+      glutDestroyWindow(Win);
+      exit(0);
+      break;
    }
    glutPostRedisplay();
 }
@@ -250,34 +252,32 @@ MouseMotion(int x, int y)
 static void
 MouseButton(int button, int state, int x, int y)
 {
-  if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
-     ButtonDown = GL_TRUE;
-     ButtonX = x;
-     ButtonY = y;
-  }
-  else if (button == GLUT_LEFT_BUTTON && state == GLUT_UP) {
-     ButtonDown = GL_FALSE;
-  }
+   if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
+      ButtonDown = GL_TRUE;
+      ButtonX = x;
+      ButtonY = y;
+   } else if (button == GLUT_LEFT_BUTTON && state == GLUT_UP) {
+      ButtonDown = GL_FALSE;
+   }
 }
 
 
-static void Init( int argc, char *argv[] )
+static void
+Init(int argc, char *argv[])
 {
    GLboolean convolve = GL_FALSE;
    GLboolean fullscreen = GL_FALSE;
    int i;
 
    for (i = 1; i < argc; i++) {
-      if (strcmp(argv[i], "-info")==0) {
+      if (strcmp(argv[i], "-info") == 0) {
          printf("GL_RENDERER   = %s\n", (char *) glGetString(GL_RENDERER));
          printf("GL_VERSION    = %s\n", (char *) glGetString(GL_VERSION));
          printf("GL_VENDOR     = %s\n", (char *) glGetString(GL_VENDOR));
          printf("GL_EXTENSIONS = %s\n", (char *) glGetString(GL_EXTENSIONS));
-      }
-      else if (strcmp(argv[i], "-c")==0) {
+      } else if (strcmp(argv[i], "-c") == 0) {
          convolve = GL_TRUE;
-      }
-      else if (strcmp(argv[i], "-f")==0) {
+      } else if (strcmp(argv[i], "-f") == 0) {
          fullscreen = GL_TRUE;
       }
    }
@@ -296,9 +296,9 @@ static void Init( int argc, char *argv[] )
    {
       static GLfloat height = 100.0;
       static GLfloat radius = 40.0;
-      static GLint slices = 24;  /* pie slices around Z axis */
-      static GLint stacks = 10;  /* subdivisions along length of cylinder */
-      static GLint rings = 4;    /* rings in the end disks */
+      static GLint slices = 24; /* pie slices around Z axis */
+      static GLint stacks = 10; /* subdivisions along length of cylinder */
+      static GLint rings = 4;   /* rings in the end disks */
       GLUquadricObj *q = gluNewQuadric();
       assert(q);
       gluQuadricTexture(q, GL_TRUE);
@@ -410,11 +410,10 @@ static void Init( int argc, char *argv[] )
       }
 
       glEnable(GL_CONVOLUTION_2D);
-      glConvolutionParameteri(GL_CONVOLUTION_2D,
-                              GL_CONVOLUTION_BORDER_MODE, GL_CONSTANT_BORDER);
-      glConvolutionFilter2D(GL_CONVOLUTION_2D, GL_RGBA,
-                            FILTER_SIZE, FILTER_SIZE,
-                            GL_RGBA, GL_FLOAT, filter);
+      glConvolutionParameteri(GL_CONVOLUTION_2D, GL_CONVOLUTION_BORDER_MODE,
+                              GL_CONSTANT_BORDER);
+      glConvolutionFilter2D(GL_CONVOLUTION_2D, GL_RGBA, FILTER_SIZE,
+                            FILTER_SIZE, GL_RGBA, GL_FLOAT, filter);
 
       img = LoadRGBImage(SPECULAR_TEXTURE_FILE, &w, &h, &format);
       if (!img) {
@@ -423,11 +422,10 @@ static void Init( int argc, char *argv[] )
          exit(1);
       }
 
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, w, h, 0,
-                   format, GL_UNSIGNED_BYTE, img);
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, w, h, 0, format, GL_UNSIGNED_BYTE,
+                   img);
       free(img);
-   }
-   else {
+   } else {
       /* regular path */
       if (!LoadRGBMipmaps(SPECULAR_TEXTURE_FILE, GL_RGB)) {
          printf("Error: couldn't load texture image file %s\n",
@@ -442,24 +440,25 @@ static void Init( int argc, char *argv[] )
    glEnable(GL_DEPTH_TEST);
    glEnable(GL_NORMALIZE);
 
-   glPolygonOffset( -1, -1 );
+   glPolygonOffset(-1, -1);
 }
 
 
-int main( int argc, char *argv[] )
+int
+main(int argc, char *argv[])
 {
    glutInitWindowSize(WinWidth, WinHeight);
-   glutInit( &argc, argv );
-   glutInitDisplayMode( GLUT_RGB | GLUT_DOUBLE | GLUT_DEPTH );
-   Win = glutCreateWindow(argv[0] );
+   glutInit(&argc, argv);
+   glutInitDisplayMode(GLUT_RGB | GLUT_DOUBLE | GLUT_DEPTH);
+   Win = glutCreateWindow(argv[0]);
    gladLoaderLoadGL();
-   glutReshapeFunc( Reshape );
-   glutKeyboardFunc( Key );
-   glutDisplayFunc( Display );
+   glutReshapeFunc(Reshape);
+   glutKeyboardFunc(Key);
+   glutDisplayFunc(Display);
    glutMotionFunc(MouseMotion);
    glutMouseFunc(MouseButton);
    if (Animate)
-      glutIdleFunc( Idle );
+      glutIdleFunc(Idle);
 
    glutCreateMenu(ModeMenu);
    glutAddMenuEntry("Toggle Highlight", DO_SPEC_TEXTURE);
