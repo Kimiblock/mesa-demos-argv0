@@ -1,7 +1,7 @@
-/*----------------------------- 
+/*-----------------------------
  * stex3d.c GL example of the mesa 3d-texture extention to simulate procedural
  *            texturing, it uses a perlin noise and turbulence functions.
- * 
+ *
  * Author:   Daniel Barrero
  *           barrero@irit.fr
  *           dbarrero@pegasus.uniandes.edu.co
@@ -9,31 +9,33 @@
  * Converted to GLUT by brianp on 1/1/98
  * Massive clean-up on 2002/10/23 by brianp
  *
- *      
- * cc stex3d.c -o stex3d -lglut -lMesaGLU -lMesaGL -lX11 -lXext -lm 
+ *
+ * cc stex3d.c -o stex3d -lglut -lMesaGLU -lMesaGL -lX11 -lXext -lm
  *
  *---------------------------- */
 
-#include <string.h>
+#include "glad/gl.h"
+
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
-#include "glad/gl.h"
+#include <string.h>
+
 #include "glut_wrap.h"
 
 
 #ifndef M_PI
-#define M_PI            3.14159265358979323846
+#define M_PI 3.14159265358979323846
 #endif
 
-#define NOISE_TEXTURE 1
+#define NOISE_TEXTURE    1
 #define GRADIENT_TEXTURE 2
 
-#define TORUS 1
+#define TORUS  1
 #define SPHERE 2
 
-static int tex_width=64, tex_height=64, tex_depth=64;
-static float angx=0, angy=0, angz=0;
+static int tex_width = 64, tex_height = 64, tex_depth = 64;
+static float angx = 0, angy = 0, angz = 0;
 static int texgen = 2, animate = 1, smooth = 1, wireframe = 0;
 static int CurTexture = NOISE_TEXTURE, CurObject = TORUS;
 static GLenum Filter = GL_LINEAR;
@@ -57,73 +59,73 @@ BuildTorus(void)
 
    glNewList(TORUS, GL_COMPILE);
    for (i = 0; i < rings; i++) {
-      theta1 = (float) i *2.0 * M_PI / rings;
+      theta1 = (float) i * 2.0 * M_PI / rings;
       theta2 = (float) (i + 1) * 2.0 * M_PI / rings;
       for (j = 0; j < sides; j++) {
-	 phi1 = (float) j *2.0 * M_PI / sides;
-	 phi2 = (float) (j + 1) * 2.0 * M_PI / sides;
+         phi1 = (float) j * 2.0 * M_PI / sides;
+         phi2 = (float) (j + 1) * 2.0 * M_PI / sides;
 
-	 v0[0] = cos(theta1) * (outerRadius + innerRadius * cos(phi1));
-	 v0[1] = -sin(theta1) * (outerRadius + innerRadius * cos(phi1));
-	 v0[2] = innerRadius * sin(phi1);
+         v0[0] = cos(theta1) * (outerRadius + innerRadius * cos(phi1));
+         v0[1] = -sin(theta1) * (outerRadius + innerRadius * cos(phi1));
+         v0[2] = innerRadius * sin(phi1);
 
-	 v1[0] = cos(theta2) * (outerRadius + innerRadius * cos(phi1));
-	 v1[1] = -sin(theta2) * (outerRadius + innerRadius * cos(phi1));
-	 v1[2] = innerRadius * sin(phi1);
-	 v2[0] = cos(theta2) * (outerRadius + innerRadius * cos(phi2));
-	 v2[1] = -sin(theta2) * (outerRadius + innerRadius * cos(phi2));
-	 v2[2] = innerRadius * sin(phi2);
+         v1[0] = cos(theta2) * (outerRadius + innerRadius * cos(phi1));
+         v1[1] = -sin(theta2) * (outerRadius + innerRadius * cos(phi1));
+         v1[2] = innerRadius * sin(phi1);
+         v2[0] = cos(theta2) * (outerRadius + innerRadius * cos(phi2));
+         v2[1] = -sin(theta2) * (outerRadius + innerRadius * cos(phi2));
+         v2[2] = innerRadius * sin(phi2);
 
-	 v3[0] = cos(theta1) * (outerRadius + innerRadius * cos(phi2));
-	 v3[1] = -sin(theta1) * (outerRadius + innerRadius * cos(phi2));
-	 v3[2] = innerRadius * sin(phi2);
+         v3[0] = cos(theta1) * (outerRadius + innerRadius * cos(phi2));
+         v3[1] = -sin(theta1) * (outerRadius + innerRadius * cos(phi2));
+         v3[2] = innerRadius * sin(phi2);
 
-	 n0[0] = cos(theta1) * (cos(phi1));
-	 n0[1] = -sin(theta1) * (cos(phi1));
-	 n0[2] = sin(phi1);
+         n0[0] = cos(theta1) * (cos(phi1));
+         n0[1] = -sin(theta1) * (cos(phi1));
+         n0[2] = sin(phi1);
 
-	 n1[0] = cos(theta2) * (cos(phi1));
-	 n1[1] = -sin(theta2) * (cos(phi1));
-	 n1[2] = sin(phi1);
+         n1[0] = cos(theta2) * (cos(phi1));
+         n1[1] = -sin(theta2) * (cos(phi1));
+         n1[2] = sin(phi1);
 
-	 n2[0] = cos(theta2) * (cos(phi2));
-	 n2[1] = -sin(theta2) * (cos(phi2));
-	 n2[2] = sin(phi2);
+         n2[0] = cos(theta2) * (cos(phi2));
+         n2[1] = -sin(theta2) * (cos(phi2));
+         n2[2] = sin(phi2);
 
-	 n3[0] = cos(theta1) * (cos(phi2));
-	 n3[1] = -sin(theta1) * (cos(phi2));
-	 n3[2] = sin(phi2);
+         n3[0] = cos(theta1) * (cos(phi2));
+         n3[1] = -sin(theta1) * (cos(phi2));
+         n3[2] = sin(phi2);
 
-	 t0[0] = v0[0] * scalFac + 0.5;
-	 t0[1] = v0[1] * scalFac + 0.5;
-	 t0[2] = v0[2] * scalFac + 0.5;
+         t0[0] = v0[0] * scalFac + 0.5;
+         t0[1] = v0[1] * scalFac + 0.5;
+         t0[2] = v0[2] * scalFac + 0.5;
 
-	 t1[0] = v1[0] * scalFac + 0.5;
-	 t1[1] = v1[1] * scalFac + 0.5;
-	 t1[2] = v1[2] * scalFac + 0.5;
+         t1[0] = v1[0] * scalFac + 0.5;
+         t1[1] = v1[1] * scalFac + 0.5;
+         t1[2] = v1[2] * scalFac + 0.5;
 
-	 t2[0] = v2[0] * scalFac + 0.5;
-	 t2[1] = v2[1] * scalFac + 0.5;
-	 t2[2] = v2[2] * scalFac + 0.5;
+         t2[0] = v2[0] * scalFac + 0.5;
+         t2[1] = v2[1] * scalFac + 0.5;
+         t2[2] = v2[2] * scalFac + 0.5;
 
-	 t3[0] = v3[0] * scalFac + 0.5;
-	 t3[1] = v3[1] * scalFac + 0.5;
-	 t3[2] = v3[2] * scalFac + 0.5;
+         t3[0] = v3[0] * scalFac + 0.5;
+         t3[1] = v3[1] * scalFac + 0.5;
+         t3[2] = v3[2] * scalFac + 0.5;
 
-	 glBegin(GL_POLYGON);
-	 glNormal3fv(n3);
-	 glTexCoord3fv(t3);
-	 glVertex3fv(v3);
-	 glNormal3fv(n2);
-	 glTexCoord3fv(t2);
-	 glVertex3fv(v2);
-	 glNormal3fv(n1);
-	 glTexCoord3fv(t1);
-	 glVertex3fv(v1);
-	 glNormal3fv(n0);
-	 glTexCoord3fv(t0);
-	 glVertex3fv(v0);
-	 glEnd();
+         glBegin(GL_POLYGON);
+         glNormal3fv(n3);
+         glTexCoord3fv(t3);
+         glVertex3fv(v3);
+         glNormal3fv(n2);
+         glTexCoord3fv(t2);
+         glVertex3fv(v2);
+         glNormal3fv(n1);
+         glTexCoord3fv(t1);
+         glVertex3fv(v1);
+         glNormal3fv(n0);
+         glTexCoord3fv(t0);
+         glVertex3fv(v0);
+         glEnd();
       }
    }
    glEndList();
@@ -131,7 +133,7 @@ BuildTorus(void)
 
 
 /*--------------------------------------------------------------------
- noise function over R3 - implemented by a pseudorandom tricubic spline 
+ noise function over R3 - implemented by a pseudorandom tricubic spline
               EXCERPTED FROM SIGGRAPH 92, COURSE 23
                         PROCEDURAL MODELING
                              Ken Perlin
@@ -139,16 +141,16 @@ BuildTorus(void)
 ----------------------------------------------------------------------*/
 
 
-#define DOT(a,b) (a[0] * b[0] + a[1] * b[1] + a[2] * b[2])
-#define B 128
+#define DOT(a, b) (a[0] * b[0] + a[1] * b[1] + a[2] * b[2])
+#define B         128
 static int p[B + B + 2];
 static float g[B + B + 2][3];
-#define setup(i,b0,b1,r0,r1) \
-        t = vec[i] + 10000.; \
-        b0 = ((int)t) & (B-1); \
-        b1 = (b0+1) & (B-1); \
-        r0 = t - (int)t; \
-        r1 = r0 - 1.;
+#define setup(i, b0, b1, r0, r1) \
+   t = vec[i] + 10000.;          \
+   b0 = ((int) t) & (B - 1);     \
+   b1 = (b0 + 1) & (B - 1);      \
+   r0 = t - (int) t;             \
+   r1 = r0 - 1.;
 
 static float
 noise3(float vec[3])
@@ -169,9 +171,9 @@ noise3(float vec[3])
    b01 = p[i + by1];
    b11 = p[j + by1];
 
-#define at(rx,ry,rz) ( rx * q[0] + ry * q[1] + rz * q[2] )
-#define surve(t) ( t * t * (3. - 2. * t) )
-#define lerp(t, a, b) ( a + t * (b - a) )
+#define at(rx, ry, rz) (rx * q[0] + ry * q[1] + rz * q[2])
+#define surve(t)       (t * t * (3. - 2. * t))
+#define lerp(t, a, b)  (a + t * (b - a))
 
    sx = surve(rx0);
    sy = surve(ry0);
@@ -189,7 +191,7 @@ noise3(float vec[3])
    v = at(rx1, ry1, rz0);
    b = lerp(sx, u, v);
 
-   c = lerp(sy, a, b);		/* interpolate in y at lo x */
+   c = lerp(sy, a, b); /* interpolate in y at lo x */
 
    q = g[b00 + bz1];
    u = at(rx0, ry0, rz1);
@@ -203,9 +205,9 @@ noise3(float vec[3])
    v = at(rx1, ry1, rz1);
    b = lerp(sx, u, v);
 
-   d = lerp(sy, a, b);		/* interpolate in y at hi x */
+   d = lerp(sy, a, b); /* interpolate in y at hi x */
 
-   return 1.5 * lerp(sz, c, d);	/* interpolate in z */
+   return 1.5 * lerp(sz, c, d); /* interpolate in z */
 }
 
 static void
@@ -219,14 +221,14 @@ initNoise(void)
    /*srandom(1); */
    srand(1);
    for (i = 0; i < B; i++) {
-      do {			/* Choose uniformly in a cube */
-	 for (j = 0; j < 3; j++)
-	    v[j] = (float) ((rand() % (B + B)) - B) / B;
-	 s = DOT(v, v);
-      } while (s > 1.0);	/* If not in sphere try again */
+      do { /* Choose uniformly in a cube */
+         for (j = 0; j < 3; j++)
+            v[j] = (float) ((rand() % (B + B)) - B) / B;
+         s = DOT(v, v);
+      } while (s > 1.0); /* If not in sphere try again */
       s = sqrt(s);
-      for (j = 0; j < 3; j++)	/* Else normalize */
-	 g[i][j] = v[j] / s;
+      for (j = 0; j < 3; j++) /* Else normalize */
+         g[i][j] = v[j] / s;
    }
 
    /* Create a pseudorandom permutation of [1..B] */
@@ -242,7 +244,7 @@ initNoise(void)
    for (i = 0; i < B + 2; i++) {
       p[B + i] = p[i];
       for (j = 0; j < 3; j++)
-	 g[B + i][j] = g[i][j];
+         g[B + i][j] = g[i][j];
    }
 }
 
@@ -263,7 +265,7 @@ turbulence(float point[3], float lofreq, float hifreq)
       p[1] *= 2.;
       p[2] *= 2.;
    }
-   return t - 0.3;		/* readjust to make mean value = 0.0 */
+   return t - 0.3; /* readjust to make mean value = 0.0 */
 }
 
 
@@ -277,22 +279,21 @@ create3Dtexture(void)
    int tmp;
 
    printf("creating 3d textures...\n");
-   voxels =
-      (unsigned char *)
-      malloc((size_t) (4 * tex_width * tex_height * tex_depth));
+   voxels = (unsigned char *) malloc(
+      (size_t) (4 * tex_width * tex_height * tex_depth));
    vp = voxels;
    for (i = 0; i < tex_width; i++) {
       vec[0] = i;
       for (j = 0; j < tex_height; j++) {
-	 vec[1] = j;
-	 for (k = 0; k < tex_depth; k++) {
-	    vec[2] = k;
-	    tmp = (sin(k * i * j + turbulence(vec, 0.01, 1)) + 1) * 127.5;
-	    *vp++ = 0;
-	    *vp++ = 0;
-	    *vp++ = tmp;
-	    *vp++ = tmp + 128;
-	 }
+         vec[1] = j;
+         for (k = 0; k < tex_depth; k++) {
+            vec[2] = k;
+            tmp = (sin(k * i * j + turbulence(vec, 0.01, 1)) + 1) * 127.5;
+            *vp++ = 0;
+            *vp++ = 0;
+            *vp++ = tmp;
+            *vp++ = tmp + 128;
+         }
       }
    }
 
@@ -305,9 +306,8 @@ create3Dtexture(void)
    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
 
    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-   glTexImage3D(GL_TEXTURE_3D, 0, GL_RGBA,
-		tex_width, tex_height, tex_depth,
-		0, GL_RGBA, GL_UNSIGNED_BYTE, voxels);
+   glTexImage3D(GL_TEXTURE_3D, 0, GL_RGBA, tex_width, tex_height, tex_depth, 0,
+                GL_RGBA, GL_UNSIGNED_BYTE, voxels);
    if (glGetError() == GL_OUT_OF_MEMORY)
       printf("stex3d: Out of memory allocating %d x %d x %d RGBA texture",
              tex_width, tex_height, tex_depth);
@@ -346,22 +346,18 @@ parseCmdLine(int argc, char **argv)
 
    for (i = 1; i < argc; i++) {
       if (strcmp(argv[i], "-help") == 0) {
-	 printHelp();
-	 return GL_FALSE;
-      }
-      else if (strstr(argv[i], "-w") != NULL) {
-	 tex_width = atoi((argv[i]) + 2);
-      }
-      else if (strstr(argv[i], "-h") != NULL) {
-	 tex_height = atoi((argv[i]) + 2);
-      }
-      else if (strstr(argv[i], "-d") != NULL) {
-	 tex_depth = atoi((argv[i]) + 2);
-      }
-      else {
-	 printf("%s (Bad option).\n", argv[i]);
-	 printHelp();
-	 return GL_FALSE;
+         printHelp();
+         return GL_FALSE;
+      } else if (strstr(argv[i], "-w") != NULL) {
+         tex_width = atoi((argv[i]) + 2);
+      } else if (strstr(argv[i], "-h") != NULL) {
+         tex_height = atoi((argv[i]) + 2);
+      } else if (strstr(argv[i], "-d") != NULL) {
+         tex_depth = atoi((argv[i]) + 2);
+      } else {
+         printf("%s (Bad option).\n", argv[i]);
+         printHelp();
+         return GL_FALSE;
       }
    }
    if (tex_width == 0 || tex_height == 0 || tex_depth == 0) {
@@ -402,8 +398,7 @@ drawScene(void)
       glEnable(GL_TEXTURE_GEN_S);
       glEnable(GL_TEXTURE_GEN_T);
       glEnable(GL_TEXTURE_GEN_R);
-   }
-   else {
+   } else {
       glDisable(GL_TEXTURE_GEN_S);
       glDisable(GL_TEXTURE_GEN_T);
       glDisable(GL_TEXTURE_GEN_R);
@@ -450,23 +445,23 @@ Idle(void)
 static void
 SpecialKey(int k, int x, int y)
 {
-  switch (k) {
-  case GLUT_KEY_UP:
-    angx += 5.0;
-    break;
-  case GLUT_KEY_DOWN:
-    angx -= 5.0;
-    break;
-  case GLUT_KEY_LEFT:
-    angy += 5.0;
-    break;
-  case GLUT_KEY_RIGHT:
-    angy -= 5.0;
-    break;
-  default:
-    return;
-  }
-  glutPostRedisplay();
+   switch (k) {
+   case GLUT_KEY_UP:
+      angx += 5.0;
+      break;
+   case GLUT_KEY_DOWN:
+      angx -= 5.0;
+      break;
+   case GLUT_KEY_LEFT:
+      angy += 5.0;
+      break;
+   case GLUT_KEY_RIGHT:
+      angy -= 5.0;
+      break;
+   default:
+      return;
+   }
+   glutPostRedisplay();
 }
 
 
@@ -476,14 +471,14 @@ KeyHandler(unsigned char key, int x, int y)
    static const char *mode[] = {
       "glTexCoord3f (no texgen)",
       "texgen fixed to object coords",
-      "texgen fixed to eye coords"
+      "texgen fixed to eye coords",
    };
    (void) x;
    (void) y;
    switch (key) {
    case 27:
    case 'q':
-   case 'Q':			/* quit game. */
+   case 'Q': /* quit game. */
       exit(0);
       break;
    case 'z':
@@ -558,15 +553,15 @@ create3Dgradient(void)
 
    for (i = 0; i < tex_depth; i++) {
       for (j = 0; j < tex_height; j++) {
-	 for (k = 0; k < tex_width; k++) {
-	    GLint r = (255 * i) / (tex_depth - 1);
-	    GLint g = (255 * j) / (tex_height - 1);
-	    GLint b = (255 * k) / (tex_width - 1);
-	    *v++ = r;
-	    *v++ = g;
-	    *v++ = b;
-	    *v++ = 255;
-	 }
+         for (k = 0; k < tex_width; k++) {
+            GLint r = (255 * i) / (tex_depth - 1);
+            GLint g = (255 * j) / (tex_height - 1);
+            GLint b = (255 * k) / (tex_width - 1);
+            *v++ = r;
+            *v++ = g;
+            *v++ = b;
+            *v++ = 255;
+         }
       }
    }
 
@@ -578,16 +573,14 @@ create3Dgradient(void)
    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
 
    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-   glTexImage3D(GL_TEXTURE_3D, 0, GL_RGBA,
-		tex_width, tex_height, tex_depth,
-		0, GL_RGBA, GL_UNSIGNED_BYTE, voxels);
+   glTexImage3D(GL_TEXTURE_3D, 0, GL_RGBA, tex_width, tex_height, tex_depth, 0,
+                GL_RGBA, GL_UNSIGNED_BYTE, voxels);
    if (glGetError() == GL_OUT_OF_MEMORY)
       printf("stex3d: Out of memory allocating %d x %d x %d RGBA texture",
              tex_width, tex_height, tex_depth);
 
    free(voxels);
 }
-
 
 
 static void
@@ -605,15 +598,15 @@ init(void)
    {
       const char *version = (const char *) glGetString(GL_VERSION);
       if (strncmp(version, "1.0", 3) == 0 || strncmp(version, "1.1", 3) == 0) {
-	 printf("Sorry, OpenGL 1.2 or later is required\n");
-	 exit(1);
+         printf("Sorry, OpenGL 1.2 or later is required\n");
+         exit(1);
       }
    }
    printf("GL_RENDERER: %s\n", (char *) glGetString(GL_RENDERER));
    glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, &max);
    printf("GL_MAX_3D_TEXTURE_SIZE: %d\n", max);
-   printf("Current 3D texture size: %d x %d x %d\n",
-          tex_width, tex_height, tex_depth);
+   printf("Current 3D texture size: %d x %d x %d\n", tex_width, tex_height,
+          tex_depth);
 
    /* init light */
    glMaterialfv(GL_FRONT, GL_SPECULAR, mat_specular);
@@ -632,9 +625,9 @@ init(void)
    {
       GLUquadricObj *q;
       q = gluNewQuadric();
-      gluQuadricTexture( q, GL_TRUE );
+      gluQuadricTexture(q, GL_TRUE);
       glNewList(SPHERE, GL_COMPILE);
-      gluSphere( q, 0.95, 30, 15 );
+      gluSphere(q, 0.95, 30, 15);
       glEndList();
       gluDeleteQuadric(q);
    }
@@ -651,7 +644,7 @@ init(void)
 
    /*
       glBlendFunc(GL_SRC_COLOR, GL_SRC_ALPHA);
-      glEnable(GL_BLEND); 
+      glEnable(GL_BLEND);
     */
    glEnable(GL_DEPTH_TEST);
 
@@ -692,4 +685,3 @@ main(int argc, char **argv)
    gladLoaderUnloadGL();
    return 0;
 }
-

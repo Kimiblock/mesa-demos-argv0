@@ -9,17 +9,19 @@
  */
 
 
+#include "glad/gl.h"
+
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "glad/gl.h"
+
 #include "glut_wrap.h"
 
 /* For debug */
-#define DEPTH 1
+#define DEPTH   1
 #define STENCIL 1
-#define DRAW 1
+#define DRAW    1
 
 
 static PFNGLISRENDERBUFFERPROC glIsRenderbuffer_func = NULL;
@@ -27,7 +29,8 @@ static PFNGLBINDRENDERBUFFERPROC glBindRenderbuffer_func = NULL;
 static PFNGLDELETERENDERBUFFERSPROC glDeleteRenderbuffers_func = NULL;
 static PFNGLGENRENDERBUFFERSPROC glGenRenderbuffers_func = NULL;
 static PFNGLRENDERBUFFERSTORAGEPROC glRenderbufferStorage_func = NULL;
-static PFNGLGETRENDERBUFFERPARAMETERIVPROC glGetRenderbufferParameteriv_func = NULL;
+static PFNGLGETRENDERBUFFERPARAMETERIVPROC glGetRenderbufferParameteriv_func =
+   NULL;
 static PFNGLISFRAMEBUFFERPROC glIsFramebuffer_func = NULL;
 static PFNGLBINDFRAMEBUFFERPROC glBindFramebuffer_func = NULL;
 static PFNGLDELETEFRAMEBUFFERSPROC glDeleteFramebuffers_func = NULL;
@@ -37,7 +40,8 @@ static PFNGLFRAMEBUFFERTEXTURE1DPROC glFramebufferTexture1D_func = NULL;
 static PFNGLFRAMEBUFFERTEXTURE2DPROC glFramebufferTexture2D_func = NULL;
 static PFNGLFRAMEBUFFERTEXTURE3DPROC glFramebufferTexture3D_func = NULL;
 static PFNGLFRAMEBUFFERRENDERBUFFERPROC glFramebufferRenderbuffer_func = NULL;
-static PFNGLGETFRAMEBUFFERATTACHMENTPARAMETERIVPROC glGetFramebufferAttachmentParameteriv_func = NULL;
+static PFNGLGETFRAMEBUFFERATTACHMENTPARAMETERIVPROC
+   glGetFramebufferAttachmentParameteriv_func = NULL;
 static PFNGLGENERATEMIPMAPPROC glGenerateMipmap_func = NULL;
 
 
@@ -53,7 +57,7 @@ static GLenum TexTarget = GL_TEXTURE_RECTANGLE_ARB;
 static int TexWidth = 200, TexHeight = 200;
 static GLenum TexIntFormat = GL_RGB5; /* either GL_RGB or GL_RGBA */
 #endif
-static GLuint TextureLevel = 0;  /* which texture level to render to */
+static GLuint TextureLevel = 0; /* which texture level to render to */
 
 static GLuint MyFB;
 static GLuint TexObj;
@@ -144,8 +148,7 @@ RenderTexture(void)
 
    if (Wireframe) {
       glPolygonMode(GL_FRONT, GL_LINE);
-   }
-   else {
+   } else {
       glPolygonMode(GL_FRONT, GL_FILL);
    }
 
@@ -153,8 +156,7 @@ RenderTexture(void)
       /* cull back */
       glCullFace(GL_BACK);
       glEnable(GL_CULL_FACE);
-   }
-   else {
+   } else {
       glDisable(GL_CULL_FACE);
    }
 
@@ -196,7 +198,6 @@ RenderTexture(void)
 }
 
 
-
 static void
 Display(void)
 {
@@ -234,8 +235,7 @@ Display(void)
       glVertex2f(1, 1);
       glTexCoord2f(0, 1);
       glVertex2f(-1, 1);
-   }
-   else {
+   } else {
       assert(TexTarget == GL_TEXTURE_RECTANGLE_ARB);
       glTexCoord2f(0, 0);
       glVertex2f(-1, -1);
@@ -326,11 +326,10 @@ Key(unsigned char key, int x, int y)
  * \return GL_TRUE for success, GL_FALSE for failure
  */
 static GLboolean
-AttachDepthAndStencilBuffers(GLuint fbo,
-                             GLsizei width, GLsizei height,
+AttachDepthAndStencilBuffers(GLuint fbo, GLsizei width, GLsizei height,
                              GLboolean tryDepthStencil,
-                             GLboolean bindDepthStencil,
-                             GLuint *depthRbOut, GLuint *stencilRbOut)
+                             GLboolean bindDepthStencil, GLuint *depthRbOut,
+                             GLuint *stencilRbOut)
 {
    GLenum status;
 
@@ -343,32 +342,30 @@ AttachDepthAndStencilBuffers(GLuint fbo,
 
       glGenRenderbuffers_func(1, &rb);
       glBindRenderbuffer_func(GL_RENDERBUFFER_EXT, rb);
-      glRenderbufferStorage_func(GL_RENDERBUFFER_EXT,
-                               GL_DEPTH24_STENCIL8_EXT,
-                               width, height);
+      glRenderbufferStorage_func(GL_RENDERBUFFER_EXT, GL_DEPTH24_STENCIL8_EXT,
+                                 width, height);
       if (glGetError())
          return GL_FALSE;
 
       if (bindDepthStencil) {
          /* attach to both depth and stencil at once */
          glFramebufferRenderbuffer_func(GL_FRAMEBUFFER_EXT,
-                                      GL_DEPTH_STENCIL_ATTACHMENT,
-                                      GL_RENDERBUFFER_EXT, rb);
+                                        GL_DEPTH_STENCIL_ATTACHMENT,
+                                        GL_RENDERBUFFER_EXT, rb);
          if (glGetError())
             return GL_FALSE;
-      }
-      else {
+      } else {
          /* attach to depth attachment point */
          glFramebufferRenderbuffer_func(GL_FRAMEBUFFER_EXT,
-                                      GL_DEPTH_ATTACHMENT_EXT,
-                                      GL_RENDERBUFFER_EXT, rb);
+                                        GL_DEPTH_ATTACHMENT_EXT,
+                                        GL_RENDERBUFFER_EXT, rb);
          if (glGetError())
             return GL_FALSE;
 
          /* and attach to stencil attachment point */
          glFramebufferRenderbuffer_func(GL_FRAMEBUFFER_EXT,
-                                      GL_STENCIL_ATTACHMENT_EXT,
-                                      GL_RENDERBUFFER_EXT, rb);
+                                        GL_STENCIL_ATTACHMENT_EXT,
+                                        GL_RENDERBUFFER_EXT, rb);
          if (glGetError())
             return GL_FALSE;
       }
@@ -387,16 +384,14 @@ AttachDepthAndStencilBuffers(GLuint fbo,
 
       glGenRenderbuffers_func(1, &rb);
       glBindRenderbuffer_func(GL_RENDERBUFFER_EXT, rb);
-      glRenderbufferStorage_func(GL_RENDERBUFFER_EXT,
-                               GL_DEPTH_COMPONENT,
-                               width, height);
+      glRenderbufferStorage_func(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT, width,
+                                 height);
       if (glGetError())
          return GL_FALSE;
 
       /* attach to depth attachment point */
-      glFramebufferRenderbuffer_func(GL_FRAMEBUFFER_EXT,
-                                   GL_DEPTH_ATTACHMENT_EXT,
-                                   GL_RENDERBUFFER_EXT, rb);
+      glFramebufferRenderbuffer_func(
+         GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, rb);
       if (glGetError())
          return GL_FALSE;
 
@@ -413,16 +408,15 @@ AttachDepthAndStencilBuffers(GLuint fbo,
 
       glGenRenderbuffers_func(1, &rb);
       glBindRenderbuffer_func(GL_RENDERBUFFER_EXT, rb);
-      glRenderbufferStorage_func(GL_RENDERBUFFER_EXT,
-                               GL_STENCIL_INDEX,
-                               width, height);
+      glRenderbufferStorage_func(GL_RENDERBUFFER_EXT, GL_STENCIL_INDEX, width,
+                                 height);
       if (glGetError())
          return GL_FALSE;
 
       /* attach to depth attachment point */
       glFramebufferRenderbuffer_func(GL_FRAMEBUFFER_EXT,
-                                   GL_STENCIL_ATTACHMENT_EXT,
-                                   GL_RENDERBUFFER_EXT, rb);
+                                     GL_STENCIL_ATTACHMENT_EXT,
+                                     GL_RENDERBUFFER_EXT, rb);
       if (glGetError())
          return GL_FALSE;
 
@@ -453,8 +447,7 @@ ParseArgs(int argc, char *argv[])
          }
          UsePackedDepthStencil = GL_TRUE;
          printf("Using GL_EXT_packed_depth_stencil\n");
-      }
-      else if (strcmp(argv[i], "-ds2") == 0) {
+      } else if (strcmp(argv[i], "-ds2") == 0) {
          if (!glutExtensionSupported("GL_EXT_packed_depth_stencil")) {
             printf("GL_EXT_packed_depth_stencil not found!\n");
             exit(0);
@@ -465,17 +458,15 @@ ParseArgs(int argc, char *argv[])
          }
          UsePackedDepthStencil = GL_TRUE;
          UsePackedDepthStencilBoth = GL_TRUE;
-         printf("Using GL_EXT_packed_depth_stencil and GL_DEPTH_STENCIL attachment point\n");
-      }
-      else if (strcmp(argv[i], "-arb") == 0) {
+         printf("Using GL_EXT_packed_depth_stencil and GL_DEPTH_STENCIL "
+                "attachment point\n");
+      } else if (strcmp(argv[i], "-arb") == 0) {
          if (!glutExtensionSupported("GL_ARB_framebuffer_object")) {
             printf("Sorry, GL_ARB_framebuffer object not supported!\n");
-         }
-         else {
+         } else {
             Use_ARB_fbo = GL_TRUE;
          }
-      }
-      else {
+      } else {
          printf("Unknown option: %s\n", argv[i]);
       }
    }
@@ -502,10 +493,10 @@ SetupFunctionPointers(void)
       glFramebufferTexture2D_func = glFramebufferTexture2D;
       glFramebufferTexture3D_func = glFramebufferTexture3D;
       glFramebufferRenderbuffer_func = glFramebufferRenderbuffer;
-      glGetFramebufferAttachmentParameteriv_func = glGetFramebufferAttachmentParameteriv;
+      glGetFramebufferAttachmentParameteriv_func =
+         glGetFramebufferAttachmentParameteriv;
       glGenerateMipmap_func = glGenerateMipmap;
-   }
-   else {
+   } else {
       /* use the EXT functions */
       glIsRenderbuffer_func = glIsRenderbufferEXT;
       glBindRenderbuffer_func = glBindRenderbufferEXT;
@@ -522,7 +513,8 @@ SetupFunctionPointers(void)
       glFramebufferTexture2D_func = glFramebufferTexture2DEXT;
       glFramebufferTexture3D_func = glFramebufferTexture3DEXT;
       glFramebufferRenderbuffer_func = glFramebufferRenderbufferEXT;
-      glGetFramebufferAttachmentParameteriv_func = glGetFramebufferAttachmentParameterivEXT;
+      glGetFramebufferAttachmentParameteriv_func =
+         glGetFramebufferAttachmentParameterivEXT;
       glGenerateMipmap_func = glGenerateMipmapEXT;
    }
 }
@@ -541,7 +533,7 @@ MakeFBO_RenderTexture(GLuint texObj)
    glBindFramebuffer_func(GL_FRAMEBUFFER_EXT, fb);
    /* Render color to texture */
    glFramebufferTexture2D_func(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT,
-                             TexTarget, texObj, TextureLevel);
+                               TexTarget, texObj, TextureLevel);
 
    if (Use_ARB_fbo) {
       /* use a smaller depth buffer to see what happens */
@@ -556,7 +548,8 @@ MakeFBO_RenderTexture(GLuint texObj)
                                        TexHeight - sizeFudge,
                                        UsePackedDepthStencil,
                                        UsePackedDepthStencilBoth,
-                                       &DepthRB, &StencilRB);
+                                       &DepthRB,
+                                       &StencilRB);
       if (!b) {
          /* try !UsePackedDepthStencil */
          b = AttachDepthAndStencilBuffers(fb,
@@ -564,7 +557,8 @@ MakeFBO_RenderTexture(GLuint texObj)
                                           TexHeight - sizeFudge,
                                           !UsePackedDepthStencil,
                                           UsePackedDepthStencilBoth,
-                                          &DepthRB, &StencilRB);
+                                          &DepthRB,
+                                          &StencilRB);
       }
       if (!b) {
          printf("Unable to create/attach depth and stencil renderbuffers "
@@ -579,41 +573,37 @@ MakeFBO_RenderTexture(GLuint texObj)
 
       glBindRenderbuffer_func(GL_RENDERBUFFER_EXT, DepthRB);
       glGetRenderbufferParameteriv_func(GL_RENDERBUFFER_EXT,
-                                      GL_RENDERBUFFER_WIDTH_EXT, &w);
+                                        GL_RENDERBUFFER_WIDTH_EXT, &w);
       glGetRenderbufferParameteriv_func(GL_RENDERBUFFER_EXT,
-                                      GL_RENDERBUFFER_HEIGHT_EXT, &h);
+                                        GL_RENDERBUFFER_HEIGHT_EXT, &h);
       printf("Color/Texture size: %d x %d\n", TexWidth, TexHeight);
       printf("Depth buffer size: %d x %d\n", w, h);
 
       glGetRenderbufferParameteriv_func(GL_RENDERBUFFER_EXT,
-                                      GL_RENDERBUFFER_DEPTH_SIZE_EXT, &bits);
+                                        GL_RENDERBUFFER_DEPTH_SIZE_EXT, &bits);
       printf("Depth renderbuffer size = %d bits\n", bits);
 
       glBindRenderbuffer_func(GL_RENDERBUFFER_EXT, StencilRB);
-      glGetRenderbufferParameteriv_func(GL_RENDERBUFFER_EXT,
-                                      GL_RENDERBUFFER_STENCIL_SIZE_EXT, &bits);
+      glGetRenderbufferParameteriv_func(
+         GL_RENDERBUFFER_EXT, GL_RENDERBUFFER_STENCIL_SIZE_EXT, &bits);
       printf("Stencil renderbuffer size = %d bits\n", bits);
 
-      glGetFramebufferAttachmentParameteriv_func(GL_FRAMEBUFFER_EXT,
-                                      GL_COLOR_ATTACHMENT0,
-                                      GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME_EXT,
-                                      &name);
+      glGetFramebufferAttachmentParameteriv_func(
+         GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0,
+         GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME_EXT, &name);
       printf("Render to texture name: %d\n", texObj);
       printf("Color attachment[0] name: %d\n", name);
       assert(texObj == name);
 
-      glGetFramebufferAttachmentParameteriv_func(GL_FRAMEBUFFER_EXT,
-                                      GL_STENCIL_ATTACHMENT,
-                                      GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME_EXT,
-                                      &name);
+      glGetFramebufferAttachmentParameteriv_func(
+         GL_FRAMEBUFFER_EXT, GL_STENCIL_ATTACHMENT,
+         GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME_EXT, &name);
       printf("Stencil attachment name: %d\n", name);
 
-      glGetFramebufferAttachmentParameteriv_func(GL_FRAMEBUFFER_EXT,
-                                      GL_DEPTH_ATTACHMENT,
-                                      GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME_EXT,
-                                      &name);
+      glGetFramebufferAttachmentParameteriv_func(
+         GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT,
+         GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME_EXT, &name);
       printf("Depth attachment name: %d\n", name);
-
    }
    /* bind the regular framebuffer */
    glBindFramebuffer_func(GL_FRAMEBUFFER_EXT, 0);
@@ -648,11 +638,11 @@ Init(void)
       glBindTexture(TexTarget, TexObj);
 
       /* make two image levels */
-      glTexImage2D(TexTarget, 0, TexIntFormat, TexWidth, TexHeight, 0,
-                   GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+      glTexImage2D(TexTarget, 0, TexIntFormat, TexWidth, TexHeight, 0, GL_RGBA,
+                   GL_UNSIGNED_BYTE, NULL);
       if (TexTarget == GL_TEXTURE_2D) {
-         glTexImage2D(TexTarget, 1, TexIntFormat, TexWidth/2, TexHeight/2, 0,
-                      GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+         glTexImage2D(TexTarget, 1, TexIntFormat, TexWidth / 2, TexHeight / 2,
+                      0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
          TexWidth = TexWidth >> TextureLevel;
          TexHeight = TexHeight >> TextureLevel;
          glTexParameteri(TexTarget, GL_TEXTURE_MAX_LEVEL, TextureLevel);
@@ -674,7 +664,8 @@ Usage(void)
    printf("Usage:\n");
    printf("  -ds  Use combined depth/stencil renderbuffer\n");
    printf("  -arb Try GL_ARB_framebuffer_object's mismatched buffer sizes\n");
-   printf("  -ds2 Try GL_ARB_framebuffer_object's GL_DEPTH_STENCIL_ATTACHMENT\n");
+   printf("  -ds2 Try GL_ARB_framebuffer_object's "
+          "GL_DEPTH_STENCIL_ATTACHMENT\n");
    printf("Keys:\n");
    printf("  a    Toggle animation\n");
    printf("  s/s  Step/rotate\n");

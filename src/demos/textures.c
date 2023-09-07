@@ -3,15 +3,17 @@
  */
 
 
+#include "glad/gl.h"
+
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
-#include "glad/gl.h"
+
 #include "glut_wrap.h"
 #include "readtex.h"
 
-#define TEST_CLAMP 0
-#define TEST_MIPMAPS 0
+#define TEST_CLAMP                  0
+#define TEST_MIPMAPS                0
 #define TEST_GEN_COMPRESSED_MIPMAPS 0
 
 #define MAX_TEXTURES 8
@@ -35,13 +37,12 @@ static const char *DefaultFiles[] = {
    DEMOS_DATA_DIR "arch.rgb",
    DEMOS_DATA_DIR "reflect.rgb",
    DEMOS_DATA_DIR "tree2.rgba",
-   DEMOS_DATA_DIR "tile.rgb"
+   DEMOS_DATA_DIR "tile.rgb",
 };
 
 
 #define NUM_FILTERS 6
-static
-struct filter {
+static struct filter {
    GLenum min, mag;
    const char *name;
 } FilterModes[NUM_FILTERS] = {
@@ -50,10 +51,8 @@ struct filter {
    { GL_NEAREST_MIPMAP_NEAREST, GL_NEAREST, "NearestMipmapNearest,Nearest" },
    { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR, "NearestMipmapNearest,Linear" },
    { GL_LINEAR_MIPMAP_NEAREST, GL_LINEAR, "LinearMipmapNearest,Linear" },
-   { GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR, "LinearMipmapLinear,Linear" }
+   { GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR, "LinearMipmapLinear,Linear" },
 };
-
-
 
 
 static void
@@ -83,15 +82,29 @@ DrawTextures(void)
       glBindTexture(GL_TEXTURE_2D, Textures[i]);
       glBegin(GL_POLYGON);
 #if TEST_CLAMP
-      glTexCoord2f( -0.5, -0.5 );   glVertex2f( -ar, -1.0 );
-      glTexCoord2f(  1.5, -0.5 );   glVertex2f(  ar, -1.0 );
-      glTexCoord2f(  1.5,  1.5 );   glVertex2f(  ar,  1.0 );
-      glTexCoord2f( -0.5,  1.5 );   glVertex2f( -ar,  1.0 );
+      glTexCoord2f(-0.5, -0.5);
+      glVertex2f(-ar, -1.0);
+
+      glTexCoord2f(1.5, -0.5);
+      glVertex2f(ar, -1.0);
+
+      glTexCoord2f(1.5, 1.5);
+      glVertex2f(ar, 1.0);
+
+      glTexCoord2f(-0.5, 1.5);
+      glVertex2f(-ar, 1.0);
 #else
-      glTexCoord2f( 0.0, 0.0 );   glVertex2f( -ar, -1.0 );
-      glTexCoord2f( 1.0, 0.0 );   glVertex2f(  ar, -1.0 );
-      glTexCoord2f( 1.0, 1.0 );   glVertex2f(  ar,  1.0 );
-      glTexCoord2f( 0.0, 1.0 );   glVertex2f( -ar,  1.0 );
+      glTexCoord2f(0.0, 0.0);
+      glVertex2f(-ar, -1.0);
+
+      glTexCoord2f(1.0, 0.0);
+      glVertex2f(ar, -1.0);
+
+      glTexCoord2f(1.0, 1.0);
+      glVertex2f(ar, 1.0);
+
+      glTexCoord2f(0.0, 1.0);
+      glVertex2f(-ar, 1.0);
 #endif
       glEnd();
 
@@ -107,8 +120,7 @@ Draw(void)
    if (Blend) {
       glEnable(GL_BLEND);
       glDisable(GL_DEPTH_TEST);
-   }
-   else {
+   } else {
       glDisable(GL_BLEND);
       glEnable(GL_DEPTH_TEST);
    }
@@ -182,8 +194,7 @@ SetTexParams(void)
       if (Clamp) {
          glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
          glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-      }
-      else {
+      } else {
          glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
          glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
       }
@@ -194,9 +205,7 @@ SetTexParams(void)
 static void
 PrintState(void)
 {
-   printf("Blend=%s Filter=%s\n",
-          Blend ? "Y" : "n",
-          FilterModes[Filter].name);
+   printf("Blend=%s Filter=%s\n", Blend ? "Y" : "n", FilterModes[Filter].name);
 }
 
 
@@ -227,7 +236,7 @@ Key(unsigned char key, int x, int y)
    case 'f':
       Filter = (Filter + 1) % NUM_FILTERS;
       SetTexParams();
-      break;      
+      break;
    case 'r':
       Randomize();
       break;
@@ -262,18 +271,18 @@ SpecialKey(int key, int x, int y)
    (void) x;
    (void) y;
    switch (key) {
-      case GLUT_KEY_UP:
-         Xrot -= step;
-         break;
-      case GLUT_KEY_DOWN:
-         Xrot += step;
-         break;
-      case GLUT_KEY_LEFT:
-         Yrot -= step;
-         break;
-      case GLUT_KEY_RIGHT:
-         Yrot += step;
-         break;
+   case GLUT_KEY_UP:
+      Xrot -= step;
+      break;
+   case GLUT_KEY_DOWN:
+      Xrot += step;
+      break;
+   case GLUT_KEY_LEFT:
+      Yrot -= step;
+      break;
+   case GLUT_KEY_RIGHT:
+      Yrot += step;
+      break;
    }
    glutPostRedisplay();
 }
@@ -296,30 +305,24 @@ LoadTextures(GLuint n, const char *files[])
 #if TEST_MIPMAPS
       {
          static const GLubyte color[9][4] = {
-            {255, 0, 0},
-            {0, 255, 0},
-            {0, 0, 255},
-            {0, 255, 255},
-            {255, 0, 255},
-            {255, 255, 0},
-            {255, 128, 255},
-            {128, 128, 128},
-            {64, 64, 64}
+            { 255, 0, 0 },     { 0, 255, 0 },     { 0, 0, 255 },
+            { 0, 255, 255 },   { 255, 0, 255 },   { 255, 255, 0 },
+            { 255, 128, 255 }, { 128, 128, 128 }, { 64, 64, 64 }
          };
 
-         GLubyte image[256*256*4];
+         GLubyte image[256 * 256 * 4];
          int i, level;
          w = h = 256;
          for (level = 0; level <= 8; level++) {
             for (i = 0; i < w * h; i++) {
-               image[i*4+0] = color[level][0];
-               image[i*4+1] = color[level][1];
-               image[i*4+2] = color[level][2];
-               image[i*4+3] = color[level][3];
+               image[i * 4 + 0] = color[level][0];
+               image[i * 4 + 1] = color[level][1];
+               image[i * 4 + 2] = color[level][2];
+               image[i * 4 + 3] = color[level][3];
             }
-            printf("Load level %d: %d x %d\n", level, w>>level, h>>level);
-            glTexImage2D(GL_TEXTURE_2D, level, GL_RGBA, w>>level, h>>level, 0,
-                         GL_RGBA, GL_UNSIGNED_BYTE, image);
+            printf("Load level %d: %d x %d\n", level, w >> level, h >> level);
+            glTexImage2D(GL_TEXTURE_2D, level, GL_RGBA, w >> level, h >> level,
+                         0, GL_RGBA, GL_UNSIGNED_BYTE, image);
          }
       }
 #elif TEST_GEN_COMPRESSED_MIPMAPS
@@ -332,13 +335,13 @@ LoadTextures(GLuint n, const char *files[])
          GLboolean read_compressed = GL_FALSE;
 
          glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
-         glTexImage2D(GL_TEXTURE_2D, 0, intFormat, w, h, 0,
-                      format, GL_UNSIGNED_BYTE, img);
+         glTexImage2D(GL_TEXTURE_2D, 0, intFormat, w, h, 0, format,
+                      GL_UNSIGNED_BYTE, img);
          glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_FALSE);
          free(img);
 
-         glGetTexLevelParameteriv(GL_TEXTURE_2D, i,
-                                  GL_TEXTURE_INTERNAL_FORMAT, &f);
+         glGetTexLevelParameteriv(GL_TEXTURE_2D, i, GL_TEXTURE_INTERNAL_FORMAT,
+                                  &f);
          printf("actual internal format 0x%x\n", f);
 
          if (write_compressed) {
@@ -348,7 +351,8 @@ LoadTextures(GLuint n, const char *files[])
                char name[20], *buf;
                FILE *f;
                glGetTexLevelParameteriv(GL_TEXTURE_2D, i, GL_TEXTURE_WIDTH, &w);
-               glGetTexLevelParameteriv(GL_TEXTURE_2D, i, GL_TEXTURE_HEIGHT, &h);
+               glGetTexLevelParameteriv(GL_TEXTURE_2D, i, GL_TEXTURE_HEIGHT,
+                                        &h);
                glGetTexLevelParameteriv(GL_TEXTURE_2D, i,
                                         GL_TEXTURE_COMPRESSED_IMAGE_SIZE, &sz);
                printf("Writing level %d: %d x %d  bytes: %d\n", i, w, h, sz);
@@ -369,18 +373,19 @@ LoadTextures(GLuint n, const char *files[])
                char name[20], *buf;
                FILE *f;
                glGetTexLevelParameteriv(GL_TEXTURE_2D, i, GL_TEXTURE_WIDTH, &w);
-               glGetTexLevelParameteriv(GL_TEXTURE_2D, i, GL_TEXTURE_HEIGHT, &h);
+               glGetTexLevelParameteriv(GL_TEXTURE_2D, i, GL_TEXTURE_HEIGHT,
+                                        &h);
                glGetTexLevelParameteriv(GL_TEXTURE_2D, i,
                                         GL_TEXTURE_COMPRESSED_IMAGE_SIZE, &sz);
                buf = malloc(sz);
                sprintf(name, "comp%d", i);
-               printf("Reading level %d: %d x %d  bytes: %d from %s\n",
-                      i, w, h, sz, name);
+               printf("Reading level %d: %d x %d  bytes: %d from %s\n", i, w, h,
+                      sz, name);
                f = fopen(name, "r");
                fread(buf, 1, sz, f);
                fclose(f);
-               glCompressedTexImage2DARB(GL_TEXTURE_2D, i, intFormat,
-                                         w, h, 0, sz, buf);
+               glCompressedTexImage2DARB(GL_TEXTURE_2D, i, intFormat, w, h, 0,
+                                         sz, buf);
                free(buf);
             }
          }

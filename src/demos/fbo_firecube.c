@@ -1,8 +1,8 @@
 /*
  * Draw the "fire" test program on the six faces of a cube using
  * fbo render-to-texture.
- * 
- * Much of the code comes from David Bucciarelli's "fire" 
+ *
+ * Much of the code comes from David Bucciarelli's "fire"
  * test program. The rest basically from Brian Paul's "gearbox" and
  * fbotexture programs.
  *
@@ -13,7 +13,7 @@
  * format as a render target, it will usually fall back to software when
  * drawing the "fire" image, and frame-rate should drop considerably.
  *
- * Performance: 
+ * Performance:
  * The rendering speed of this program is usually dictated by fill rate
  * and the fact that software fallbacks for glBitMap makes the driver
  * operate synchronously. Low-end UMA hardware will probably see around
@@ -29,11 +29,13 @@
  *
  */
 
-#include <math.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
 #include "glad/gl.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
 #include "glut_wrap.h"
 #include "readtex.h"
 
@@ -44,108 +46,101 @@
 
 #define TEXINTFORMAT GL_RGBA
 
-static GLuint texTypes[] = 
-   {GL_UNSIGNED_BYTE,
-    GL_UNSIGNED_INT_8_8_8_8_REV,
-    GL_UNSIGNED_SHORT_1_5_5_5_REV,
-    GL_UNSIGNED_SHORT_4_4_4_4_REV,
-    GL_UNSIGNED_INT_8_8_8_8,
-    GL_UNSIGNED_SHORT_5_5_5_1,
-    GL_UNSIGNED_SHORT_4_4_4_4,
-    GL_UNSIGNED_INT_8_8_8_8_REV,
-    GL_UNSIGNED_SHORT_1_5_5_5_REV,
-    GL_UNSIGNED_SHORT_4_4_4_4_REV,
-    GL_UNSIGNED_INT_8_8_8_8,
-    GL_UNSIGNED_SHORT_5_5_5_1,
-    GL_UNSIGNED_SHORT_4_4_4_4,
-    GL_UNSIGNED_SHORT_5_6_5,
-    GL_UNSIGNED_SHORT_5_6_5_REV,
-    GL_UNSIGNED_SHORT_5_6_5,
-    GL_UNSIGNED_SHORT_5_6_5_REV};
+static GLuint texTypes[] = {
+   GL_UNSIGNED_BYTE,
+   GL_UNSIGNED_INT_8_8_8_8_REV,
+   GL_UNSIGNED_SHORT_1_5_5_5_REV,
+   GL_UNSIGNED_SHORT_4_4_4_4_REV,
+   GL_UNSIGNED_INT_8_8_8_8,
+   GL_UNSIGNED_SHORT_5_5_5_1,
+   GL_UNSIGNED_SHORT_4_4_4_4,
+   GL_UNSIGNED_INT_8_8_8_8_REV,
+   GL_UNSIGNED_SHORT_1_5_5_5_REV,
+   GL_UNSIGNED_SHORT_4_4_4_4_REV,
+   GL_UNSIGNED_INT_8_8_8_8,
+   GL_UNSIGNED_SHORT_5_5_5_1,
+   GL_UNSIGNED_SHORT_4_4_4_4,
+   GL_UNSIGNED_SHORT_5_6_5,
+   GL_UNSIGNED_SHORT_5_6_5_REV,
+   GL_UNSIGNED_SHORT_5_6_5,
+   GL_UNSIGNED_SHORT_5_6_5_REV,
+};
 
-static GLuint texFormats[] = 
-   {GL_RGBA,
-    GL_RGBA,
-    GL_RGBA,
-    GL_RGBA,
-    GL_RGBA,
-    GL_RGBA,
-    GL_RGBA,
-    GL_BGRA,
-    GL_BGRA,
-    GL_BGRA,
-    GL_BGRA,
-    GL_BGRA,
-    GL_BGRA,
-    GL_RGB,
-    GL_RGB,
-    GL_BGR,
-    GL_BGR};
+static GLuint texFormats[] = {
+   GL_RGBA, GL_RGBA, GL_RGBA, GL_RGBA, GL_RGBA, GL_RGBA,
+   GL_RGBA, GL_BGRA, GL_BGRA, GL_BGRA, GL_BGRA, GL_BGRA,
+   GL_BGRA, GL_RGB,  GL_RGB,  GL_BGR,  GL_BGR,
+};
 
-static const char *texNames[] = 
-   {"GL_RGBA GL_UNSIGNED_BYTE",
-    "GL_RGBA GL_UNSIGNED_INT_8_8_8_8_REV",
-    "GL_RGBA GL_UNSIGNED_SHORT_1_5_5_5_REV",
-    "GL_RGBA GL_UNSIGNED_SHORT_4_4_4_4_REV",
-    "GL_RGBA GL_UNSIGNED_INT_8_8_8_8",
-    "GL_RGBA GL_UNSIGNED_INT_5_5_5_1",
-    "GL_RGBA GL_UNSIGNED_INT_4_4_4_4",
-    "GL_BGRA GL_UNSIGNED_INT_8_8_8_8_REV",
-    "GL_BGRA GL_UNSIGNED_SHORT_1_5_5_5_REV",
-    "GL_BGRA GL_UNSIGNED_SHORT_4_4_4_4_REV",
-    "GL_BGRA GL_UNSIGNED_INT_8_8_8_8",
-    "GL_BGRA GL_UNSIGNED_INT_5_5_5_1",
-    "GL_BGRA GL_UNSIGNED_INT_4_4_4_4",
-    "GL_RGB GL_UNSIGNED_INT_5_6_5",
-    "GL_RGB GL_UNSIGNED_INT_5_6_5_REV",
-    "GL_BGR GL_UNSIGNED_INT_5_6_5",
-    "GL_BGR GL_UNSIGNED_INT_5_6_5_REV"};
-
-
+static const char *texNames[] = {
+   "GL_RGBA GL_UNSIGNED_BYTE",
+   "GL_RGBA GL_UNSIGNED_INT_8_8_8_8_REV",
+   "GL_RGBA GL_UNSIGNED_SHORT_1_5_5_5_REV",
+   "GL_RGBA GL_UNSIGNED_SHORT_4_4_4_4_REV",
+   "GL_RGBA GL_UNSIGNED_INT_8_8_8_8",
+   "GL_RGBA GL_UNSIGNED_INT_5_5_5_1",
+   "GL_RGBA GL_UNSIGNED_INT_4_4_4_4",
+   "GL_BGRA GL_UNSIGNED_INT_8_8_8_8_REV",
+   "GL_BGRA GL_UNSIGNED_SHORT_1_5_5_5_REV",
+   "GL_BGRA GL_UNSIGNED_SHORT_4_4_4_4_REV",
+   "GL_BGRA GL_UNSIGNED_INT_8_8_8_8",
+   "GL_BGRA GL_UNSIGNED_INT_5_5_5_1",
+   "GL_BGRA GL_UNSIGNED_INT_4_4_4_4",
+   "GL_RGB GL_UNSIGNED_INT_5_6_5",
+   "GL_RGB GL_UNSIGNED_INT_5_6_5_REV",
+   "GL_BGR GL_UNSIGNED_INT_5_6_5",
+   "GL_BGR GL_UNSIGNED_INT_5_6_5_REV",
+};
 
 
 #ifndef M_PI
 #define M_PI 3.1415926535
 #endif
 
-#define vinit(a,i,j,k) {			\
-      (a)[0]=i;					\
-      (a)[1]=j;					\
-      (a)[2]=k;					\
+#define vinit(a, i, j, k) \
+   {                      \
+      (a)[0] = i;         \
+      (a)[1] = j;         \
+      (a)[2] = k;         \
    }
 
-#define vinit4(a,i,j,k,w) {			\
-      (a)[0]=i;					\
-      (a)[1]=j;					\
-      (a)[2]=k;					\
-      (a)[3]=w;					\
+#define vinit4(a, i, j, k, w) \
+   {                          \
+      (a)[0] = i;             \
+      (a)[1] = j;             \
+      (a)[2] = k;             \
+      (a)[3] = w;             \
    }
 
 
-#define vadds(a,dt,b) {				\
-      (a)[0]+=(dt)*(b)[0];			\
-      (a)[1]+=(dt)*(b)[1];			\
-      (a)[2]+=(dt)*(b)[2];			\
+#define vadds(a, dt, b)        \
+   {                           \
+      (a)[0] += (dt) * (b)[0]; \
+      (a)[1] += (dt) * (b)[1]; \
+      (a)[2] += (dt) * (b)[2]; \
    }
 
-#define vequ(a,b) {				\
-      (a)[0]=(b)[0];				\
-      (a)[1]=(b)[1];				\
-      (a)[2]=(b)[2];				\
+#define vequ(a, b)     \
+   {                   \
+      (a)[0] = (b)[0]; \
+      (a)[1] = (b)[1]; \
+      (a)[2] = (b)[2]; \
    }
 
-#define vinter(a,dt,b,c) {			\
-      (a)[0]=(dt)*(b)[0]+(1.0-dt)*(c)[0];	\
-      (a)[1]=(dt)*(b)[1]+(1.0-dt)*(c)[1];	\
-      (a)[2]=(dt)*(b)[2]+(1.0-dt)*(c)[2];	\
+#define vinter(a, dt, b, c)                         \
+   {                                                \
+      (a)[0] = (dt) * (b)[0] + (1.0 - dt) * (c)[0]; \
+      (a)[1] = (dt) * (b)[1] + (1.0 - dt) * (c)[1]; \
+      (a)[2] = (dt) * (b)[2] + (1.0 - dt) * (c)[2]; \
    }
 
-#define clamp(a)        ((a) < 0.0 ? 0.0 : ((a) < 1.0 ? (a) : 1.0))
+#define clamp(a) ((a) < 0.0 ? 0.0 : ((a) < 1.0 ? (a) : 1.0))
 
-#define vclamp(v) {				\
-      (v)[0]=clamp((v)[0]);			\
-      (v)[1]=clamp((v)[1]);			\
-      (v)[2]=clamp((v)[2]);			\
+#define vclamp(v)             \
+   {                          \
+      (v)[0] = clamp((v)[0]); \
+      (v)[1] = clamp((v)[1]); \
+      (v)[2] = clamp((v)[2]); \
    }
 
 static GLint WinWidth = 800, WinHeight = 800;
@@ -192,25 +187,23 @@ cleanup(void)
 
 static GLint NiceFog = 1;
 
-#define DIMP 20.0
+#define DIMP  20.0
 #define DIMTP 16.0
 
 #define RIDCOL 0.4
 
-#define NUMTREE 50
-#define TREEINR 2.5
+#define NUMTREE  50
+#define TREEINR  2.5
 #define TREEOUTR 8.0
 
 #define AGRAV -9.8
 
-typedef struct
-{
+typedef struct {
    int age;
    float p[3][3];
    float v[3];
    float c[3][4];
-}
-   part;
+} part;
 
 static float treepos[NUMTREE][3];
 
@@ -221,17 +214,17 @@ static float blu2[3] = { 1.0, 1.0, 0.0 };
 static float fogcolor[4] = { 1.0, 1.0, 1.0, 1.0 };
 
 static float q[4][3] = {
-   {-DIMP, 0.0, -DIMP},
-   {DIMP, 0.0, -DIMP},
-   {DIMP, 0.0, DIMP},
-   {-DIMP, 0.0, DIMP}
+   { -DIMP, 0.0, -DIMP },
+   {  DIMP, 0.0, -DIMP },
+   {  DIMP, 0.0,  DIMP },
+   { -DIMP, 0.0,  DIMP },
 };
 
 static float qt[4][2] = {
-   {-DIMTP, -DIMTP},
-   {DIMTP, -DIMTP},
-   {DIMTP, DIMTP},
-   {-DIMTP, DIMTP}
+   { -DIMTP, -DIMTP },
+   {  DIMTP, -DIMTP },
+   {  DIMTP,  DIMTP },
+   { -DIMTP,  DIMTP },
 };
 
 static int np;
@@ -259,7 +252,7 @@ vrnd(void)
 }
 
 static void
-setnewpart(part * p)
+setnewpart(part *p)
 {
    float a, v[3], *c;
 
@@ -269,30 +262,30 @@ setnewpart(part * p)
 
    vinit(v, sin(a) * eject_r * vrnd(), 0.15, cos(a) * eject_r * vrnd());
    vinit(p->p[0], v[0] + vrnd() * ridtri, v[1] + vrnd() * ridtri,
-	 v[2] + vrnd() * ridtri);
+         v[2] + vrnd() * ridtri);
    vinit(p->p[1], v[0] + vrnd() * ridtri, v[1] + vrnd() * ridtri,
-	 v[2] + vrnd() * ridtri);
+         v[2] + vrnd() * ridtri);
    vinit(p->p[2], v[0] + vrnd() * ridtri, v[1] + vrnd() * ridtri,
-	 v[2] + vrnd() * ridtri);
+         v[2] + vrnd() * ridtri);
 
    vinit(p->v, v[0] * eject_vl / (eject_r / 2),
-	 vrnd() * eject_vy + eject_vy / 2, v[2] * eject_vl / (eject_r / 2));
+         vrnd() * eject_vy + eject_vy / 2, v[2] * eject_vl / (eject_r / 2));
 
    c = blu;
 
    vinit4(p->c[0], c[0] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
-	  c[1] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
-	  c[2] * ((1.0 - RIDCOL) + vrnd() * RIDCOL), 1.0);
+          c[1] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
+          c[2] * ((1.0 - RIDCOL) + vrnd() * RIDCOL), 1.0);
    vinit4(p->c[1], c[0] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
-	  c[1] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
-	  c[2] * ((1.0 - RIDCOL) + vrnd() * RIDCOL), 1.0);
+          c[1] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
+          c[2] * ((1.0 - RIDCOL) + vrnd() * RIDCOL), 1.0);
    vinit4(p->c[2], c[0] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
-	  c[1] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
-	  c[2] * ((1.0 - RIDCOL) + vrnd() * RIDCOL), 1.0);
+          c[1] * ((1.0 - RIDCOL) + vrnd() * RIDCOL),
+          c[2] * ((1.0 - RIDCOL) + vrnd() * RIDCOL), 1.0);
 }
 
 static void
-setpart(part * p)
+setpart(part *p)
 {
    float fact;
 
@@ -313,8 +306,7 @@ setpart(part * p)
       vequ(p->c[0], blu2);
       vequ(p->c[1], blu2);
       vequ(p->c[2], blu2);
-   }
-   else {
+   } else {
       fact = 1.0 / maxage;
       vadds(p->c[0], fact, blu2);
       vclamp(p->c[0]);
@@ -360,7 +352,6 @@ drawtree(float x, float y, float z)
    glVertex3f(x, y + 3.0, z - 1.5);
 
    glEnd();
-
 }
 
 static void
@@ -427,7 +418,7 @@ printhelp(void)
    glRasterPos2i(60, 120);
    printstring(GLUT_BITMAP_TIMES_ROMAN_24, "z - Decrease velocity");
    glRasterPos2i(60, 90);
-   printstring(GLUT_BITMAP_TIMES_ROMAN_24,  "Arrow Keys - Rotate");
+   printstring(GLUT_BITMAP_TIMES_ROMAN_24, "Arrow Keys - Rotate");
 }
 
 
@@ -461,7 +452,7 @@ drawfire(void)
    glViewport(0, 0, (GLint) TexWidth, (GLint) TexHeight);
    glMatrixMode(GL_PROJECTION);
    glLoadIdentity();
-   gluPerspective(70.0, TexWidth/ (float) TexHeight, 0.1, 30.0);
+   gluPerspective(70.0, TexWidth / (float) TexHeight, 0.1, 30.0);
 
    glMatrixMode(GL_MODELVIEW);
    glLoadIdentity();
@@ -485,9 +476,8 @@ drawfire(void)
 
    glPushMatrix();
    calcposobs();
-   gluLookAt(obs[0], obs[1], obs[2],
-	     obs[0] + dir[0], obs[1] + dir[1], obs[2] + dir[2],
-	     0.0, 1.0, 0.0);
+   gluLookAt(obs[0], obs[1], obs[2], obs[0] + dir[0], obs[1] + dir[1],
+             obs[2] + dir[2], 0.0, 1.0, 0.0);
 
    glColor4f(1.0, 1.0, 1.0, 1.0);
 
@@ -519,14 +509,14 @@ drawfire(void)
    if (shadows) {
       glBegin(GL_TRIANGLES);
       for (j = 0; j < np; j++) {
-	 glColor4f(black[0], black[1], black[2], p[j].c[0][3]);
-	 glVertex3f(p[j].p[0][0], 0.1, p[j].p[0][2]);
+         glColor4f(black[0], black[1], black[2], p[j].c[0][3]);
+         glVertex3f(p[j].p[0][0], 0.1, p[j].p[0][2]);
 
-	 glColor4f(black[0], black[1], black[2], p[j].c[1][3]);
-	 glVertex3f(p[j].p[1][0], 0.1, p[j].p[1][2]);
+         glColor4f(black[0], black[1], black[2], p[j].c[1][3]);
+         glVertex3f(p[j].p[1][0], 0.1, p[j].p[1][2]);
 
-	 glColor4f(black[0], black[1], black[2], p[j].c[2][3]);
-	 glVertex3f(p[j].p[2][0], 0.1, p[j].p[2][2]);
+         glColor4f(black[0], black[1], black[2], p[j].c[2][3]);
+         glVertex3f(p[j].p[2][0], 0.1, p[j].p[2][2]);
       }
       glEnd();
    }
@@ -554,8 +544,7 @@ drawfire(void)
 
    glMatrixMode(GL_PROJECTION);
    glLoadIdentity();
-   glOrtho(-0.5, 639.5, -0.5, 479.5
-	   , -1.0, 1.0);
+   glOrtho(-0.5, 639.5, -0.5, 479.5, -1.0, 1.0);
    glMatrixMode(GL_MODELVIEW);
    glLoadIdentity();
 
@@ -567,30 +556,29 @@ drawfire(void)
    printstring(GLUT_BITMAP_HELVETICA_18, texNames[texType]);
    glColor3f(1.0, 0.0, 0.0);
    glRasterPos2i(10, 470);
-   printstring(GLUT_BITMAP_HELVETICA_10, 
-	       "Fire V1.5 Written by David Bucciarelli (tech.hmw@plus.it)");
+   printstring(GLUT_BITMAP_HELVETICA_10,
+               "Fire V1.5 Written by David Bucciarelli (tech.hmw@plus.it)");
 
    if (help)
       printhelp();
 
    glPopMatrix();
    glDepthMask(GL_TRUE);
-   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);   
+   glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
    Frames++;
 
    {
       GLint t = glutGet(GLUT_ELAPSED_TIME);
       if (t - T0 >= 2000) {
-	 GLfloat seconds = (t - T0) / 1000.0;
-	 GLfloat fps = Frames / seconds;
-	 sprintf(frbuf, "Frame rate: %f", fps);
-	 printf("%s\n", frbuf);
-	 fflush(stdout);
-	 T0 = t;
-	 Frames = 0;
+         GLfloat seconds = (t - T0) / 1000.0;
+         GLfloat fps = Frames / seconds;
+         sprintf(frbuf, "Frame rate: %f", fps);
+         printf("%s\n", frbuf);
+         fflush(stdout);
+         T0 = t;
+         Frames = 0;
       }
    }
-   
 }
 
 static void
@@ -598,10 +586,10 @@ regen_texImage(void)
 {
    glBindTexture(GL_TEXTURE_2D, TexObj);
    glTexImage2D(GL_TEXTURE_2D, 0, TEXINTFORMAT, TexWidth, TexHeight, 0,
-		texFormats[texType], texTypes[texType], NULL);
+                texFormats[texType], texTypes[texType], NULL);
    glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, MyFB);
    glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT,
-			     GL_TEXTURE_2D, TexObj, 0);
+                             GL_TEXTURE_2D, TexObj, 0);
    glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
 }
 
@@ -655,7 +643,7 @@ key(unsigned char key, int x, int y)
       break;
    case 'q':
       if (++texType > 16)
-	 texType = 0;
+         texType = 0;
       regen_texImage();
       break;
    case 'n':
@@ -685,7 +673,7 @@ inittextures(void)
    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
-		   GL_LINEAR_MIPMAP_LINEAR);
+                   GL_LINEAR_MIPMAP_LINEAR);
    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
@@ -693,41 +681,39 @@ inittextures(void)
    glGenTextures(1, &treeid);
    glBindTexture(GL_TEXTURE_2D, treeid);
 
-   if (1)
-      {
-	 int w, h;
-	 GLenum format;
-	 int x, y;
-	 GLubyte *image = LoadRGBImage(DEMOS_DATA_DIR "tree3.rgb",
-				       &w, &h, &format);
+   if (1) {
+      int w, h;
+      GLenum format;
+      int x, y;
+      GLubyte *image =
+         LoadRGBImage(DEMOS_DATA_DIR "tree3.rgb", &w, &h, &format);
 
-	 if (!image) {
-	    fprintf(stderr, "Error reading a texture.\n");
-	    exit(-1);
-	 }
-
-	 for (y = 0; y < 128; y++)
-	    for (x = 0; x < 128; x++) {
-	       tex[x][y][0] = image[(y + x * 128) * 3];
-	       tex[x][y][1] = image[(y + x * 128) * 3 + 1];
-	       tex[x][y][2] = image[(y + x * 128) * 3 + 2];
-	       if ((tex[x][y][0] == tex[x][y][1]) &&
-		   (tex[x][y][1] == tex[x][y][2]) && (tex[x][y][2] == 255))
-		  tex[x][y][3] = 0;
-	       else
-		  tex[x][y][3] = 255;
-	    }
-
-	 if ((gluerr = gluBuild2DMipmaps(GL_TEXTURE_2D, 4, 128, 128, GL_RGBA,
-					 GL_UNSIGNED_BYTE, (GLvoid *) (tex)))) {
-	    fprintf(stderr, "GLULib%s\n", (char *) gluErrorString(gluerr));
-	    exit(-1);
-	 }
+      if (!image) {
+         fprintf(stderr, "Error reading a texture.\n");
+         exit(-1);
       }
-   else {
+
+      for (y = 0; y < 128; y++)
+         for (x = 0; x < 128; x++) {
+            tex[x][y][0] = image[(y + x * 128) * 3];
+            tex[x][y][1] = image[(y + x * 128) * 3 + 1];
+            tex[x][y][2] = image[(y + x * 128) * 3 + 2];
+            if ((tex[x][y][0] == tex[x][y][1]) &&
+                (tex[x][y][1] == tex[x][y][2]) && (tex[x][y][2] == 255))
+               tex[x][y][3] = 0;
+            else
+               tex[x][y][3] = 255;
+         }
+
+      if ((gluerr = gluBuild2DMipmaps(GL_TEXTURE_2D, 4, 128, 128, GL_RGBA,
+                                      GL_UNSIGNED_BYTE, (GLvoid *) (tex)))) {
+         fprintf(stderr, "GLULib%s\n", (char *) gluErrorString(gluerr));
+         exit(-1);
+      }
+   } else {
       if (!LoadRGBMipmaps(DEMOS_DATA_DIR "tree2.rgba", GL_RGBA)) {
-	 fprintf(stderr, "Error reading a texture.\n");
-	 exit(-1);
+         fprintf(stderr, "Error reading a texture.\n");
+         exit(-1);
       }
    }
 
@@ -735,7 +721,7 @@ inittextures(void)
    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
-		   GL_LINEAR_MIPMAP_LINEAR);
+                   GL_LINEAR_MIPMAP_LINEAR);
    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
@@ -749,16 +735,15 @@ inittree(void)
 
    for (i = 0; i < NUMTREE; i++)
       do {
-	 treepos[i][0] = vrnd() * TREEOUTR * 2.0 - TREEOUTR;
-	 treepos[i][1] = 0.0;
-	 treepos[i][2] = vrnd() * TREEOUTR * 2.0 - TREEOUTR;
-	 dist =
-	    sqrt(treepos[i][0] * treepos[i][0] +
-		 treepos[i][2] * treepos[i][2]);
+         treepos[i][0] = vrnd() * TREEOUTR * 2.0 - TREEOUTR;
+         treepos[i][1] = 0.0;
+         treepos[i][2] = vrnd() * TREEOUTR * 2.0 - TREEOUTR;
+         dist =
+            sqrt(treepos[i][0] * treepos[i][0] + treepos[i][2] * treepos[i][2]);
       } while ((dist < TREEINR) || (dist > TREEOUTR));
 }
 
-static int 
+static int
 init_fire(int ac, char *av[])
 {
    int i;
@@ -790,18 +775,20 @@ init_fire(int ac, char *av[])
 }
 
 
-
-
-
-
 static void
 DrawCube(void)
 {
    static const GLfloat texcoords[4][2] = {
-      { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 }
+      { 0, 0 },
+      { 1, 0 },
+      { 1, 1 },
+      { 0, 1 },
    };
    static const GLfloat vertices[4][2] = {
-      { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 }
+      { -1, -1 },
+      {  1, -1 },
+      {  1,  1 },
+      { -1,  1 },
    };
    static const GLfloat xforms[6][4] = {
       {   0, 0, 1, 0 },
@@ -809,7 +796,7 @@ DrawCube(void)
       { 180, 0, 1, 0 },
       { 270, 0, 1, 0 },
       {  90, 1, 0, 0 },
-      { -90, 1, 0, 0 }
+      { -90, 1, 0, 0 },
    };
    static const GLfloat mat[4] = { 1.0, 1.0, 0.5, 1.0 };
    GLint i, j;
@@ -830,8 +817,8 @@ DrawCube(void)
       glBegin(GL_POLYGON);
       glNormal3f(0, 0, 1);
       for (j = 0; j < 4; j++) {
-	 glTexCoord2fv(texcoords[j]);
-	 glVertex2fv(vertices[j]);
+         glTexCoord2fv(texcoords[j]);
+         glVertex2fv(vertices[j]);
       }
       glEnd();
       glPopMatrix();
@@ -846,13 +833,12 @@ static void
 draw(void)
 {
    float ar;
-   static GLfloat pos[4] = {5.0, 5.0, 10.0, 0.0};
+   static GLfloat pos[4] = { 5.0, 5.0, 10.0, 0.0 };
 
    drawfire();
 
    glLightfv(GL_LIGHT0, GL_POSITION, pos);
-   glLightModeli(GL_LIGHT_MODEL_COLOR_CONTROL,
-		 GL_SEPARATE_SPECULAR_COLOR);
+   glLightModeli(GL_LIGHT_MODEL_COLOR_CONTROL, GL_SEPARATE_SPECULAR_COLOR);
 
    glEnable(GL_LIGHTING);
    glEnable(GL_LIGHT0);
@@ -897,7 +883,7 @@ idle(void)
    dt = t - t0;
    t0 = t;
 
-   CubeRot = fmod(CubeRot + 15.0 * dt, 360.0);  /* 15 deg/sec */
+   CubeRot = fmod(CubeRot + 15.0 * dt, 360.0); /* 15 deg/sec */
 
    glutPostRedisplay();
 }
@@ -938,13 +924,13 @@ reshape(int width, int height)
 }
 
 
-static void 
+static void
 init_fbotexture(void)
 {
    static const GLenum depthFormats[] = {
       GL_DEPTH_COMPONENT,
       GL_DEPTH_COMPONENT16,
-      GL_DEPTH_COMPONENT32
+      GL_DEPTH_COMPONENT32,
    };
    static int numDepthFormats = sizeof(depthFormats) / sizeof(depthFormats[0]);
    GLint i;
@@ -960,7 +946,7 @@ init_fbotexture(void)
    glBindTexture(GL_TEXTURE_2D, TexObj);
    /* make one image level. */
    glTexImage2D(GL_TEXTURE_2D, 0, TEXINTFORMAT, TexWidth, TexHeight, 0,
-		texFormats[texType], texTypes[texType], NULL);
+                texFormats[texType], texTypes[texType], NULL);
 
    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -972,7 +958,7 @@ init_fbotexture(void)
 
    /* Render color to texture */
    glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT,
-			     GL_TEXTURE_2D, TexObj, 0);
+                             GL_TEXTURE_2D, TexObj, 0);
    CheckError(__LINE__);
 
 
@@ -981,8 +967,8 @@ init_fbotexture(void)
    glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, DepthRB);
    /* we may have to try several formats */
    for (i = 0; i < numDepthFormats; i++) {
-      glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, depthFormats[i],
-                               TexWidth, TexHeight);
+      glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, depthFormats[i], TexWidth,
+                               TexHeight);
       CheckError(__LINE__);
 
       glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT,
@@ -1009,7 +995,6 @@ init_fbotexture(void)
    /*
     * Check for completeness.
     */
-
 }
 
 
@@ -1030,18 +1015,18 @@ init(int argc, char *argv[])
    init_fire(argc, argv);
 
 
-   for ( i=1; i<argc; i++ ) {
-      if (strcmp(argv[i], "-info")==0) {
-	 printf("GL_RENDERER   = %s\n", (char *) glGetString(GL_RENDERER));
-	 printf("GL_VERSION    = %s\n", (char *) glGetString(GL_VERSION));
-	 printf("GL_VENDOR     = %s\n", (char *) glGetString(GL_VENDOR));
-	 printf("GL_EXTENSIONS = %s\n", (char *) glGetString(GL_EXTENSIONS));
+   for (i = 1; i < argc; i++) {
+      if (strcmp(argv[i], "-info") == 0) {
+         printf("GL_RENDERER   = %s\n", (char *) glGetString(GL_RENDERER));
+         printf("GL_VERSION    = %s\n", (char *) glGetString(GL_VERSION));
+         printf("GL_VENDOR     = %s\n", (char *) glGetString(GL_VENDOR));
+         printf("GL_EXTENSIONS = %s\n", (char *) glGetString(GL_EXTENSIONS));
       }
    }
 }
 
 
-static void 
+static void
 visible(int vis)
 {
    if (vis == GLUT_VISIBLE)
@@ -1071,5 +1056,5 @@ main(int argc, char *argv[])
 
    glutMainLoop();
    gladLoaderUnloadGL();
-   return 0;             /* ANSI C requires main to return int. */
+   return 0; /* ANSI C requires main to return int. */
 }

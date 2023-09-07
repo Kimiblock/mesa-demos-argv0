@@ -6,12 +6,14 @@
  * 17 April 2003
  */
 
+#include "glad/gl.h"
+
 #include <assert.h>
-#include <string.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
-#include "glad/gl.h"
+#include <string.h>
+
 #include "glut_wrap.h"
 
 
@@ -39,30 +41,30 @@ static GLfloat Xrot = 0, Yrot = 0;
 /* Set to one to test ARB_fog_linear program option */
 #define DO_FRAGMENT_FOG 0
 
-static void normalize (GLfloat *dst, const GLfloat *src)
+static void
+normalize(GLfloat *dst, const GLfloat *src)
 {
-   GLfloat len = sqrt (src[0] * src[0] + src[1] * src[1] + src[2] * src[2]);
+   GLfloat len = sqrt(src[0] * src[0] + src[1] * src[1] + src[2] * src[2]);
    dst[0] = src[0] / len;
    dst[1] = src[1] / len;
    dst[2] = src[2] / len;
 }
 
-static void Redisplay( void )
+static void
+Redisplay(void)
 {
-   glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
+   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
    if (PixelLight) {
       GLfloat pos[4];
 
-      normalize( pos, LightPos );
+      normalize(pos, LightPos);
       pos[3] = LightPos[3];
-      glProgramLocalParameter4fvARB(GL_FRAGMENT_PROGRAM_ARB,
-                                         LIGHTPOS, pos);
+      glProgramLocalParameter4fvARB(GL_FRAGMENT_PROGRAM_ARB, LIGHTPOS, pos);
       glEnable(GL_FRAGMENT_PROGRAM_ARB);
       glEnable(GL_VERTEX_PROGRAM_ARB);
       glDisable(GL_LIGHTING);
-   }
-   else {
+   } else {
       glLightfv(GL_LIGHT0, GL_POSITION, LightPos);
       glDisable(GL_FRAGMENT_PROGRAM_ARB);
       glDisable(GL_VERTEX_PROGRAM_ARB);
@@ -82,110 +84,115 @@ static void Redisplay( void )
    if (Anim) {
       GLint t = glutGet(GLUT_ELAPSED_TIME);
       if (t - T0 >= 5000) {
-	 GLfloat seconds = (t - T0) / 1000.0;
-	 GLfloat fps = Frames / seconds;
-	 printf("%d frames in %6.3f seconds = %6.3f FPS\n", Frames, seconds, fps);
+         GLfloat seconds = (t - T0) / 1000.0;
+         GLfloat fps = Frames / seconds;
+         printf("%d frames in %6.3f seconds = %6.3f FPS\n", Frames, seconds,
+                fps);
          fflush(stdout);
-	 T0 = t;
-	 Frames = 0;
+         T0 = t;
+         Frames = 0;
       }
    }
 }
 
 
-static void Idle(void)
+static void
+Idle(void)
 {
    LightPos[0] += Delta;
    if (LightPos[0] > 25.0)
       Delta = -1.0;
-   else if (LightPos[0] <- 25.0)
+   else if (LightPos[0] < -25.0)
       Delta = 1.0;
    glutPostRedisplay();
 }
 
 
-static void Reshape( int width, int height )
+static void
+Reshape(int width, int height)
 {
-   glViewport( 0, 0, width, height );
-   glMatrixMode( GL_PROJECTION );
+   glViewport(0, 0, width, height);
+   glMatrixMode(GL_PROJECTION);
    glLoadIdentity();
-   glFrustum( -1.0, 1.0, -1.0, 1.0, 5.0, 25.0 );
-   glMatrixMode( GL_MODELVIEW );
+   glFrustum(-1.0, 1.0, -1.0, 1.0, 5.0, 25.0);
+   glMatrixMode(GL_MODELVIEW);
    glLoadIdentity();
-   glTranslatef( 0.0, 0.0, -15.0 );
+   glTranslatef(0.0, 0.0, -15.0);
 }
 
 
-static void Key( unsigned char key, int x, int y )
+static void
+Key(unsigned char key, int x, int y)
 {
    (void) x;
    (void) y;
    switch (key) {
-     case ' ':
-     case 'a':
-        Anim = !Anim;
-        if (Anim)
-           glutIdleFunc(Idle);
-        else
-           glutIdleFunc(NULL);
-        break;
-      case 'x':
-         LightPos[0] -= 1.0;
-         break;
-      case 'X':
-         LightPos[0] += 1.0;
-         break;
-      case 'w':
-         Wire = !Wire;
-         if (Wire)
-            glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-         else
-            glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-         break;
-      case 'p':
-         PixelLight = !PixelLight;
-         if (PixelLight) {
-            printf("Per-pixel lighting\n");
-         }
-         else {
-            printf("Conventional lighting\n");
-         }
-         break;
-      case 27:
-         glDeleteProgramsARB(1, &VertProg);
-         glDeleteProgramsARB(1, &FragProg);
-         glutDestroyWindow(Win);
-         exit(0);
-         break;
+   case ' ':
+   case 'a':
+      Anim = !Anim;
+      if (Anim)
+         glutIdleFunc(Idle);
+      else
+         glutIdleFunc(NULL);
+      break;
+   case 'x':
+      LightPos[0] -= 1.0;
+      break;
+   case 'X':
+      LightPos[0] += 1.0;
+      break;
+   case 'w':
+      Wire = !Wire;
+      if (Wire)
+         glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+      else
+         glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+      break;
+   case 'p':
+      PixelLight = !PixelLight;
+      if (PixelLight) {
+         printf("Per-pixel lighting\n");
+      } else {
+         printf("Conventional lighting\n");
+      }
+      break;
+   case 27:
+      glDeleteProgramsARB(1, &VertProg);
+      glDeleteProgramsARB(1, &FragProg);
+      glutDestroyWindow(Win);
+      exit(0);
+      break;
    }
    glutPostRedisplay();
 }
 
-static void SpecialKey( int key, int x, int y )
+static void
+SpecialKey(int key, int x, int y)
 {
    const GLfloat step = 3.0;
    (void) x;
    (void) y;
    switch (key) {
-      case GLUT_KEY_UP:
-         Xrot -= step;
-         break;
-      case GLUT_KEY_DOWN:
-         Xrot += step;
-         break;
-      case GLUT_KEY_LEFT:
-         Yrot -= step;
-         break;
-      case GLUT_KEY_RIGHT:
-         Yrot += step;
-         break;
+   case GLUT_KEY_UP:
+      Xrot -= step;
+      break;
+   case GLUT_KEY_DOWN:
+      Xrot += step;
+      break;
+   case GLUT_KEY_LEFT:
+      Yrot -= step;
+      break;
+   case GLUT_KEY_RIGHT:
+      Yrot += step;
+      break;
    }
    glutPostRedisplay();
 }
 
 
 /* A helper for finding errors in program strings */
-static int FindLine( const char *program, int position )
+static int
+FindLine(const char *program, int position)
 {
    int i, line = 1;
    for (i = 0; i < position; i++) {
@@ -196,7 +203,8 @@ static int FindLine( const char *program, int position )
 }
 
 
-static void Init( void )
+static void
+Init(void)
 {
    GLint errorPos;
 
@@ -235,8 +243,7 @@ static void Init( void )
       "# clamping will be done after program's finished \n"
       "ADD result.color.xyz, diffuseColor, specularColor; # add colors\n"
 #endif
-      "END \n"
-      ;
+      "END \n";
 
    static const char *vertProgramText =
       "!!ARBvp1.0\n"
@@ -263,7 +270,6 @@ static void Init( void )
       "DP4 result.fogcoord, -pos, modelview[2]; \n"
 #endif
       "END\n";
-      ;
 
    if (!glutExtensionSupported("GL_ARB_vertex_program")) {
       printf("Sorry, this demo requires GL_ARB_vertex_program\n");
@@ -273,17 +279,16 @@ static void Init( void )
       printf("Sorry, this demo requires GL_ARB_fragment_program\n");
       exit(1);
    }
-         
+
    /*
     * Fragment program
     */
    glGenProgramsARB(1, &FragProg);
    assert(FragProg > 0);
    glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, FragProg);
-   glProgramStringARB(GL_FRAGMENT_PROGRAM_ARB,
-                           GL_PROGRAM_FORMAT_ASCII_ARB,
-                           strlen(fragProgramText),
-                           (const GLubyte *) fragProgramText);
+   glProgramStringARB(GL_FRAGMENT_PROGRAM_ARB, GL_PROGRAM_FORMAT_ASCII_ARB,
+                      strlen(fragProgramText),
+                      (const GLubyte *) fragProgramText);
    glGetIntegerv(GL_PROGRAM_ERROR_POSITION_ARB, &errorPos);
    if (glGetError() != GL_NO_ERROR || errorPos != -1) {
       int l = FindLine(fragProgramText, errorPos);
@@ -313,10 +318,9 @@ static void Init( void )
    glGenProgramsARB(1, &VertProg);
    assert(VertProg > 0);
    glBindProgramARB(GL_VERTEX_PROGRAM_ARB, VertProg);
-   glProgramStringARB(GL_VERTEX_PROGRAM_ARB,
-                           GL_PROGRAM_FORMAT_ASCII_ARB,
-                           strlen(vertProgramText),
-                           (const GLubyte *) vertProgramText);
+   glProgramStringARB(GL_VERTEX_PROGRAM_ARB, GL_PROGRAM_FORMAT_ASCII_ARB,
+                      strlen(vertProgramText),
+                      (const GLubyte *) vertProgramText);
    glGetIntegerv(GL_PROGRAM_ERROR_POSITION_ARB, &errorPos);
    if (glGetError() != GL_NO_ERROR || errorPos != -1) {
       int l = FindLine(vertProgramText, errorPos);
@@ -340,7 +344,7 @@ static void Init( void )
 #if DO_FRAGMENT_FOG
    {
       /* Green-ish fog color */
-      static const GLfloat fogColor[4] = {0.5, 1.0, 0.5, 0};
+      static const GLfloat fogColor[4] = { 0.5, 1.0, 0.5, 0 };
       glFogfv(GL_FOG_COLOR, fogColor);
       glFogf(GL_FOG_START, 5.0);
       glFogf(GL_FOG_END, 25.0);
@@ -352,17 +356,18 @@ static void Init( void )
 }
 
 
-int main( int argc, char *argv[] )
+int
+main(int argc, char *argv[])
 {
-   glutInitWindowSize( 200, 200 );
-   glutInit( &argc, argv );
-   glutInitDisplayMode( GLUT_RGB | GLUT_DOUBLE | GLUT_DEPTH );
+   glutInitWindowSize(200, 200);
+   glutInit(&argc, argv);
+   glutInitDisplayMode(GLUT_RGB | GLUT_DOUBLE | GLUT_DEPTH);
    Win = glutCreateWindow(argv[0]);
    gladLoaderLoadGL();
-   glutReshapeFunc( Reshape );
-   glutKeyboardFunc( Key );
-   glutSpecialFunc( SpecialKey );
-   glutDisplayFunc( Redisplay );
+   glutReshapeFunc(Reshape);
+   glutKeyboardFunc(Key);
+   glutSpecialFunc(SpecialKey);
+   glutDisplayFunc(Redisplay);
    if (Anim)
       glutIdleFunc(Idle);
    Init();

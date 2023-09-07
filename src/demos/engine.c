@@ -5,11 +5,13 @@
  * June 2006
  */
 
+#include "glad/gl.h"
+
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
-#include "glad/gl.h"
+
 #include "glut_wrap.h"
 #include "readtex.h"
 #include "trackball.h"
@@ -19,7 +21,7 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-#define DEG_TO_RAD(DEG)  ((DEG) * M_PI / 180.0)
+#define DEG_TO_RAD(DEG) ((DEG) * M_PI / 180.0)
 
 #define TEXTURE_FILE DEMOS_DATA_DIR "reflect.rgb"
 
@@ -32,8 +34,7 @@ static int Win = 0;
 /**
  * Engine description.
  */
-typedef struct
-{
+typedef struct {
    const char *Name;
    int Pistons;
    int Cranks;
@@ -56,8 +57,7 @@ typedef struct
 } Engine;
 
 
-typedef struct
-{
+typedef struct {
    float CurQuat[4];
    float Distance;
    /* When mouse is moving: */
@@ -67,16 +67,14 @@ typedef struct
 } ViewInfo;
 
 
-typedef enum
-{
+typedef enum {
    LIT,
    WIREFRAME,
    TEXTURED
 } RenderMode;
 
 
-typedef struct
-{
+typedef struct {
    RenderMode Mode;
    GLboolean Anim;
    GLboolean Wireframe;
@@ -97,7 +95,7 @@ static GLfloat Theta = 0.0;
 static const GLfloat PistonColor[4] = { 1.0, 0.5, 0.5, 1.0 };
 static const GLfloat ConnRodColor[4] = { 0.7, 1.0, 0.7, 1.0 };
 static const GLfloat CrankshaftColor[4] = { 0.7, 0.7, 1.0, 1.0 };
-static const GLfloat BlockColor[4] = {0.8, 0.8, 0.8, 0.75 };
+static const GLfloat BlockColor[4] = { 0.8, 0.8, 0.8, 0.75 };
 
 static GLuint TextureObj;
 static GLint WinWidth = 800, WinHeight = 500;
@@ -106,72 +104,70 @@ static ViewInfo View;
 static RenderInfo Render;
 
 #define NUM_ENGINES 3
-static Engine Engines[NUM_ENGINES] =
-{
+static Engine Engines[NUM_ENGINES] = {
    {
       "V-6",
-      6,    /* Pistons */
-      3,    /* Cranks */
-      90.0, /* V_Angle */
-      0.5,  /* PistonRadius */
-      0.6,  /* PistonHeight */
-      0.1,  /* WristPinRadius */
-      0.5,  /* Throw */
-      0.2,  /* CrankPlateThickness */
-      0.25, /* CrankPinRadius */
-      0.3,  /* CrankJournalRadius */
-      0.4,  /* CrankJournalLength */
-      1.5,  /* ConnectingRodLength */
-      0.1,  /* ConnectingRodThickness */
-      0,    /* CrankList */
-      0,    /* ConnRodList */
-      0,    /* PistonList */
-      0     /* BlockList */
+      6,        /* Pistons */
+      3,        /* Cranks */
+      90.0,     /* V_Angle */
+      0.5,      /* PistonRadius */
+      0.6,      /* PistonHeight */
+      0.1,      /* WristPinRadius */
+      0.5,      /* Throw */
+      0.2,      /* CrankPlateThickness */
+      0.25,     /* CrankPinRadius */
+      0.3,      /* CrankJournalRadius */
+      0.4,      /* CrankJournalLength */
+      1.5,      /* ConnectingRodLength */
+      0.1,      /* ConnectingRodThickness */
+      0,        /* CrankList */
+      0,        /* ConnRodList */
+      0,        /* PistonList */
+      0,        /* BlockList */
    },
    {
       "Inline-4",
-      4,    /* Pistons */
-      4,    /* Cranks */
-      0.0,  /* V_Angle */
-      0.5,  /* PistonRadius */
-      0.6,  /* PistonHeight */
-      0.1,  /* WristPinRadius */
-      0.5,  /* Throw */
-      0.2,  /* CrankPlateThickness */
-      0.25, /* CrankPinRadius */
-      0.3,  /* CrankJournalRadius */
-      0.4,  /* CrankJournalLength */
-      1.5,  /* ConnectingRodLength */
-      0.1,  /* ConnectingRodThickness */
-      0,    /* CrankList */
-      0,    /* ConnRodList */
-      0,    /* PistonList */
-      0     /* BlockList */
+      4,             /* Pistons */
+      4,             /* Cranks */
+      0.0,           /* V_Angle */
+      0.5,           /* PistonRadius */
+      0.6,           /* PistonHeight */
+      0.1,           /* WristPinRadius */
+      0.5,           /* Throw */
+      0.2,           /* CrankPlateThickness */
+      0.25,          /* CrankPinRadius */
+      0.3,           /* CrankJournalRadius */
+      0.4,           /* CrankJournalLength */
+      1.5,           /* ConnectingRodLength */
+      0.1,           /* ConnectingRodThickness */
+      0,             /* CrankList */
+      0,             /* ConnRodList */
+      0,             /* PistonList */
+      0,             /* BlockList */
    },
    {
       "Boxer-6",
-      6,    /* Pistons */
-      3,    /* Cranks */
-      180.0,/* V_Angle */
-      0.5,  /* PistonRadius */
-      0.6,  /* PistonHeight */
-      0.1,  /* WristPinRadius */
-      0.5,  /* Throw */
-      0.2,  /* CrankPlateThickness */
-      0.25, /* CrankPinRadius */
-      0.3,  /* CrankJournalRadius */
-      0.4,  /* CrankJournalLength */
-      1.5,  /* ConnectingRodLength */
-      0.1,  /* ConnectingRodThickness */
-      0,    /* CrankList */
-      0,    /* ConnRodList */
-      0,    /* PistonList */
-      0     /* BlockList */
-   }
+      6,            /* Pistons */
+      3,            /* Cranks */
+      180.0,        /* V_Angle */
+      0.5,          /* PistonRadius */
+      0.6,          /* PistonHeight */
+      0.1,          /* WristPinRadius */
+      0.5,          /* Throw */
+      0.2,          /* CrankPlateThickness */
+      0.25,         /* CrankPinRadius */
+      0.3,          /* CrankJournalRadius */
+      0.4,          /* CrankJournalLength */
+      1.5,          /* ConnectingRodLength */
+      0.1,          /* ConnectingRodThickness */
+      0,            /* CrankList */
+      0,            /* ConnRodList */
+      0,            /* PistonList */
+      0,            /* BlockList */
+   },
 };
 
 static int CurEngine = 0;
-
 
 
 static void
@@ -242,7 +238,7 @@ SetRenderState(RenderMode mode)
       glLightModelfv(GL_LIGHT_MODEL_AMBIENT, gray4);
       break;
    default:
-      ;
+      break;
    }
 }
 
@@ -283,8 +279,8 @@ PistonShaftPosition(const Engine *eng, int piston)
    const int i = piston / (eng->Pistons / eng->Cranks);
    float z;
    assert(piston < eng->Pistons);
-   z = 1.5 * eng->CrankJournalLength + eng->CrankPlateThickness
-      + i * (2.0 * (eng->CrankJournalLength + eng->CrankPlateThickness));
+   z = 1.5 * eng->CrankJournalLength + eng->CrankPlateThickness +
+       i * (2.0 * (eng->CrankJournalLength + eng->CrankPlateThickness));
    if (eng->Pistons > eng->Cranks) {
       if (piston & 1)
          z += eng->ConnectingRodThickness;
@@ -314,8 +310,8 @@ PistonSpacing(const Engine *eng)
  */
 static void
 ComputeConnectingRodPosition(float throwDist, float crankAngle,
-                             float connRodLength,
-                             float *x0, float *y0, float *x1, float *y1)
+                             float connRodLength, float *x0, float *y0,
+                             float *x1, float *y1)
 {
    *x0 = throwDist * cos(DEG_TO_RAD(crankAngle));
    *y0 = throwDist * sin(DEG_TO_RAD(crankAngle));
@@ -330,8 +326,8 @@ ComputeConnectingRodPosition(float throwDist, float crankAngle,
 static float
 CrankshaftLength(const Engine *eng)
 {
-   float len = (eng->Cranks * 2 + 1) * eng->CrankJournalLength
-             + 2 * eng->Cranks * eng->CrankPlateThickness;
+   float len = (eng->Cranks * 2 + 1) * eng->CrankJournalLength +
+               2 * eng->Cranks * eng->CrankPlateThickness;
    return len;
 }
 
@@ -356,7 +352,7 @@ DrawPiston(const Engine *eng)
    gluQuadricOrientation(Q, GLU_INSIDE);
 
    /* bottom rim */
-   gluDisk(Q, innerRadius, eng->PistonRadius, slices, 1/*loops*/);
+   gluDisk(Q, innerRadius, eng->PistonRadius, slices, 1 /*loops*/);
 
    /* inner cylinder */
    gluCylinder(Q, innerRadius, innerRadius, innerHeight, slices, stacks);
@@ -395,15 +391,15 @@ DrawPiston(const Engine *eng)
 static void
 DrawPositionedPiston(const Engine *eng, float crankAngle)
 {
-   const float pos = PistonStrokePosition(eng->Throw, crankAngle,
-                                          eng->ConnectingRodLength);
+   const float pos =
+      PistonStrokePosition(eng->Throw, crankAngle, eng->ConnectingRodLength);
    glPushMatrix();
-      glRotatef(-90, 1, 0, 0);
-      glTranslatef(0, 0, pos);
-      if (eng->PistonList)
-         glCallList(eng->PistonList);
-      else
-         DrawPiston(eng);
+   glRotatef(-90, 1, 0, 0);
+   glTranslatef(0, 0, pos);
+   if (eng->PistonList)
+      glCallList(eng->PistonList);
+   else
+      DrawPiston(eng);
    glPopMatrix();
 }
 
@@ -412,8 +408,8 @@ DrawPositionedPiston(const Engine *eng, float crankAngle)
  * Draw connector plate.  Used for crankshaft and connecting rods.
  */
 static void
-DrawConnector(float length, float thickness,
-              float bigEndRadius, float smallEndRadius)
+DrawConnector(float length, float thickness, float bigEndRadius,
+              float smallEndRadius)
 {
    const float bigRadius = 1.2 * bigEndRadius;
    const float smallRadius = 1.2 * smallEndRadius;
@@ -431,8 +427,7 @@ DrawConnector(float length, float thickness,
       if (angle >= 0 && angle <= 180) {
          x *= smallRadius;
          y = y * smallRadius + length;
-      }
-      else {
+      } else {
          x *= bigRadius;
          y *= bigRadius;
       }
@@ -452,7 +447,7 @@ DrawConnector(float length, float thickness,
    glNormal3f(0, 0, -1);
    glBegin(GL_POLYGON);
    for (i = 0; i < 36; i++) {
-      glVertex3f(points[35-i][0], points[35-i][1], z0);
+      glVertex3f(points[35 - i][0], points[35 - i][1], z0);
    }
    glEnd();
 
@@ -493,14 +488,12 @@ DrawCrankshaft(const Engine *eng)
          z += 0.2;
          if (i % 4 == 3)
             phi += phiStep;
-      }
-      else if (i % 4 == 0) {
+      } else if (i % 4 == 0) {
          /* draw crank journal segment */
          gluCylinder(Q, eng->CrankJournalRadius, eng->CrankJournalRadius,
                      eng->CrankJournalLength, slices, stacks);
          z += eng->CrankJournalLength;
-      }
-      else if (i % 4 == 2) {
+      } else if (i % 4 == 2) {
          /* draw crank pin segment */
          glRotatef(phi, 0, 0, 1);
          glTranslatef(0, eng->Throw, 0);
@@ -521,11 +514,11 @@ static void
 DrawPositionedCrankshaft(const Engine *eng, float crankAngle)
 {
    glPushMatrix();
-      glRotatef(crankAngle, 0, 0, 1);
-      if (eng->CrankList)
-         glCallList(eng->CrankList);
-      else
-         DrawCrankshaft(eng);
+   glRotatef(crankAngle, 0, 0, 1);
+   if (eng->CrankList)
+      glCallList(eng->CrankList);
+   else
+      DrawCrankshaft(eng);
    glPopMatrix();
 }
 
@@ -542,19 +535,18 @@ DrawPositionedConnectingRod(const Engine *eng, float crankAngle)
    float d, phi;
 
    ComputeConnectingRodPosition(eng->Throw, crankAngle,
-                                eng->ConnectingRodLength,
-                                &x0, &y0, &x1, &y1);
+                                eng->ConnectingRodLength, &x0, &y0, &x1, &y1);
    d = sqrt(eng->ConnectingRodLength * eng->ConnectingRodLength - x0 * x0);
    phi = atan(x0 / d) * 180.0 / M_PI;
 
    glPushMatrix();
-      glTranslatef(x0, y0, 0);
-      glRotatef(phi, 0, 0, 1);
-      if (eng->ConnRodList)
-         glCallList(eng->ConnRodList);
-      else
-         DrawConnector(eng->ConnectingRodLength, eng->ConnectingRodThickness,
-                       eng->CrankPinRadius, eng->WristPinRadius);
+   glTranslatef(x0, y0, 0);
+   glRotatef(phi, 0, 0, 1);
+   if (eng->ConnRodList)
+      glCallList(eng->ConnRodList);
+   else
+      DrawConnector(eng->ConnectingRodLength, eng->ConnectingRodThickness,
+                    eng->CrankPinRadius, eng->WristPinRadius);
    glPopMatrix();
 }
 
@@ -571,20 +563,17 @@ SquareWithHole(float squareSize, float holeRadius)
    for (i = 0; i <= 360; i += 5) {
       const float x1 = holeRadius * cos(DEG_TO_RAD(i));
       const float y1 = holeRadius * sin(DEG_TO_RAD(i));
-      float x2 = 0.0F, y2 = 0.0F;
+      float x2 = 0.0f, y2 = 0.0f;
       if (i > 315 || i <= 45) {
          x2 = squareSize;
          y2 = squareSize * tan(DEG_TO_RAD(i));
-      }
-      else if (i > 45 && i <= 135) {
+      } else if (i > 45 && i <= 135) {
          x2 = -squareSize * tan(DEG_TO_RAD(i - 90));
          y2 = squareSize;
-      }
-      else if (i > 135 && i <= 225) {
+      } else if (i > 135 && i <= 225) {
          x2 = -squareSize;
-         y2 = -squareSize * tan(DEG_TO_RAD(i-180));
-      }
-      else if (i > 225 && i <= 315) {
+         y2 = -squareSize * tan(DEG_TO_RAD(i - 180));
+      } else if (i > 225 && i <= 315) {
          x2 = squareSize * tan(DEG_TO_RAD(i - 270));
          y2 = -squareSize;
       }
@@ -618,10 +607,10 @@ DrawBlockWithHole(float blockSize, float blockHeight, float holeRadius,
    glBegin(GL_QUADS);
    /* +X face */
    glNormal3f(1, 0, 0);
-   glVertex3f( x, -y, z0);
-   glVertex3f( x, y, z0);
-   glVertex3f( x, y, z1);
-   glVertex3f( x, -y, z1);
+   glVertex3f(x, -y, z0);
+   glVertex3f(x, y, z0);
+   glVertex3f(x, y, z1);
+   glVertex3f(x, -y, z1);
    /* -X face */
    glNormal3f(-1, 0, 0);
    glVertex3f(-x, -y, z1);
@@ -632,16 +621,16 @@ DrawBlockWithHole(float blockSize, float blockHeight, float holeRadius,
       /* +Y face */
       glNormal3f(0, 1, 0);
       glVertex3f(-x, y, z1);
-      glVertex3f( x, y, z1);
-      glVertex3f( x, y, z0);
+      glVertex3f(x, y, z1);
+      glVertex3f(x, y, z0);
       glVertex3f(-x, y, z0);
    }
    if (index == count - 1) {
       /* -Y face */
       glNormal3f(0, -1, 0);
       glVertex3f(-x, -y, z0);
-      glVertex3f( x, -y, z0);
-      glVertex3f( x, -y, z1);
+      glVertex3f(x, -y, z0);
+      glVertex3f(x, -y, z1);
       glVertex3f(-x, -y, z1);
    }
    glEnd();
@@ -681,17 +670,16 @@ DrawEngineBlock(const Engine *eng)
       int k;
 
       glPushMatrix();
-         glTranslatef(0, 0, z);
+      glTranslatef(0, 0, z);
 
-         /* additional rotation for kth piston per crank */
-         k = i % pistonsPerCrank;
-         glRotatef(k * -eng->V_Angle, 0, 0, 1);
+      /* additional rotation for kth piston per crank */
+      k = i % pistonsPerCrank;
+      glRotatef(k * -eng->V_Angle, 0, 0, 1);
 
-         /* the block */
-         glRotatef(-90, 1, 0, 0);
-         glTranslatef(0, 0, eng->Throw * 2);
-         DrawBlockWithHole(blockSize, blockHeight, cylRadius,
-                           crank, eng->Cranks);
+      /* the block */
+      glRotatef(-90, 1, 0, 0);
+      glTranslatef(0, 0, eng->Throw * 2);
+      DrawBlockWithHole(blockSize, blockHeight, cylRadius, crank, eng->Cranks);
       glPopMatrix();
    }
 }
@@ -772,22 +760,22 @@ DrawEngine(const Engine *eng, float crankAngle)
       int k;
 
       glPushMatrix();
-         glTranslatef(0, 0, z);
+      glTranslatef(0, 0, z);
 
-         /* additional rotation for kth piston per crank */
-         k = i % pistonsPerCrank;
-         glRotatef(k * -eng->V_Angle, 0, 0, 1);
-         rot += k * eng->V_Angle;
+      /* additional rotation for kth piston per crank */
+      k = i % pistonsPerCrank;
+      glRotatef(k * -eng->V_Angle, 0, 0, 1);
+      rot += k * eng->V_Angle;
 
-         /* piston */
-         glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, PistonColor);
-         glColor4fv(PistonColor);
-         DrawPositionedPiston(eng, rot);
+      /* piston */
+      glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, PistonColor);
+      glColor4fv(PistonColor);
+      DrawPositionedPiston(eng, rot);
 
-         /* connecting rod */
-         glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, ConnRodColor);
-         glColor4fv(ConnRodColor);
-         DrawPositionedConnectingRod(eng, rot);
+      /* connecting rod */
+      glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, ConnRodColor);
+      glColor4fv(ConnRodColor);
+      DrawPositionedConnectingRod(eng, rot);
       glPopMatrix();
    }
 
@@ -881,20 +869,20 @@ DrawBox(void)
    glColor3f(0.4, 0.4, 0.6);
    glBegin(GL_QUADS);
    /* xmin */
-   glVertex3f(xmin-d, ymin, zmin);
-   glVertex3f(xmin-d, ymax, zmin);
-   glVertex3f(xmin-d, ymax, zmax);
-   glVertex3f(xmin-d, ymin, zmax);
+   glVertex3f(xmin - d, ymin, zmin);
+   glVertex3f(xmin - d, ymax, zmin);
+   glVertex3f(xmin - d, ymax, zmax);
+   glVertex3f(xmin - d, ymin, zmax);
    /* ymin */
-   glVertex3f(xmin, ymin-d, zmin);
-   glVertex3f(xmax, ymin-d, zmin);
-   glVertex3f(xmax, ymin-d, zmax);
-   glVertex3f(xmin, ymin-d, zmax);
+   glVertex3f(xmin, ymin - d, zmin);
+   glVertex3f(xmax, ymin - d, zmin);
+   glVertex3f(xmax, ymin - d, zmax);
+   glVertex3f(xmin, ymin - d, zmax);
    /* zmin */
-   glVertex3f(xmin, ymin, zmin-d);
-   glVertex3f(xmax, ymin, zmin-d);
-   glVertex3f(xmax, ymax, zmin-d);
-   glVertex3f(xmin, ymax, zmin-d);
+   glVertex3f(xmin, ymin, zmin - d);
+   glVertex3f(xmax, ymin, zmin - d);
+   glVertex3f(xmax, ymax, zmin - d);
+   glVertex3f(xmin, ymax, zmin - d);
    glEnd();
 
    if (lit)
@@ -927,8 +915,7 @@ ComputeFPS(void)
    if (t0 < 0.0) {
       t0 = t;
       fps = 0;
-   }
-   else if (t - t0 >= 1.0) {
+   } else if (t - t0 >= 1.0) {
       fps = (int) (frames / (t - t0) + 0.5);
       t0 = t;
       frames = 0;
@@ -948,16 +935,16 @@ Draw(void)
 
    glPushMatrix();
 
-      glTranslatef(0.0, 0.0, -View.Distance);
-      build_rotmatrix(rot, View.CurQuat);
-      glMultMatrixf(&rot[0][0]);
+   glTranslatef(0.0, 0.0, -View.Distance);
+   build_rotmatrix(rot, View.CurQuat);
+   glMultMatrixf(&rot[0][0]);
 
-      glPushMatrix();
-         glTranslatef(0, -0.75, 0);
-         if (Render.DrawBox)
-            DrawBox();
-         DrawEngine(Engines + CurEngine, Theta);
-      glPopMatrix();
+   glPushMatrix();
+   glTranslatef(0, -0.75, 0);
+   if (Render.DrawBox)
+      DrawBox();
+   DrawEngine(Engines + CurEngine, Theta);
+   glPopMatrix();
 
    glPopMatrix();
 
@@ -970,13 +957,13 @@ Draw(void)
               Render.UseLists ? "Display Lists" : "Immediate mode");
       glDisable(GL_LIGHTING);
       glDisable(GL_TEXTURE_2D);
-      glColor3f(1, 1 , 1);
+      glColor3f(1, 1, 1);
       glWindowPos2iARB(10, 10);
       PrintString(s);
       if (lit)
-	 glEnable(GL_LIGHTING);
+         glEnable(GL_LIGHTING);
       if (tex)
-	 glEnable(GL_TEXTURE_2D);
+         glEnable(GL_TEXTURE_2D);
    }
 
    /* also print out a periodic fps to stdout.  useful for trying to
@@ -987,13 +974,14 @@ Draw(void)
       static GLint T0 = 0;
       static GLint Frames = 0;
       GLint t = glutGet(GLUT_ELAPSED_TIME);
-      
+
       Frames++;
-         
+
       if (t - T0 >= 5000) {
          GLfloat seconds = (t - T0) / 1000.0;
          GLfloat fps = Frames / seconds;
-         printf("%d frames in %6.3f seconds = %6.3f FPS\n", Frames, seconds, fps);
+         printf("%d frames in %6.3f seconds = %6.3f FPS\n", Frames, seconds,
+                fps);
          fflush(stdout);
          T0 = t;
          Frames = 0;
@@ -1035,19 +1023,16 @@ Mouse(int button, int state, int x, int y)
          View.StartX = x;
          View.StartY = y;
          View.Rotating = GL_TRUE;
-      }
-      else if (state == GLUT_UP) {
+      } else if (state == GLUT_UP) {
          View.Rotating = GL_FALSE;
       }
-   }
-   else if (button == GLUT_MIDDLE_BUTTON) {
+   } else if (button == GLUT_MIDDLE_BUTTON) {
       if (state == GLUT_DOWN) {
          View.StartX = x;
          View.StartY = y;
          View.StartDistance = View.Distance;
          View.Translating = GL_TRUE;
-      }
-      else if (state == GLUT_UP) {
+      } else if (state == GLUT_UP) {
          View.Translating = GL_FALSE;
       }
    }
@@ -1075,8 +1060,7 @@ Motion(int x, int y)
          add_quats(q, View.CurQuat, View.CurQuat);
 
       glutPostRedisplay();
-   }
-   else if (View.Translating) {
+   } else if (View.Translating) {
       float dz = 0.01 * (y - View.StartY);
       View.Distance = View.StartDistance + dz;
       glutPostRedisplay();
@@ -1122,8 +1106,7 @@ OptDisplayLists(void)
       for (i = 0; i < NUM_ENGINES; i++) {
          GenerateDisplayLists(Engines + i);
       }
-   }
-   else {
+   } else {
       for (i = 0; i < NUM_ENGINES; i++) {
          FreeDisplayLists(Engines + i);
       }
@@ -1166,8 +1149,7 @@ OptExit(void)
  * Define menu entries (w/ keyboard shortcuts)
  */
 
-typedef struct
-{
+typedef struct {
    const char *Text;
    const char Key;
    void (*Function)(void);
@@ -1183,7 +1165,7 @@ static const MenuInfo MenuItems[] = {
    { "Show Box", 'x', OptShowBox },
    { "Exit", 27, OptExit },
    { NULL, 'r', OptRotate },
-   { NULL, 0, NULL }
+   { NULL, 0, NULL },
 };
 
 
@@ -1220,7 +1202,8 @@ static void
 Key(unsigned char key, int x, int y)
 {
    int i;
-   (void) x; (void) y;
+   (void) x;
+   (void) y;
    for (i = 0; MenuItems[i].Key; i++) {
       if (MenuItems[i].Key == key) {
          MenuItems[i].Function();
@@ -1231,8 +1214,8 @@ Key(unsigned char key, int x, int y)
 }
 
 
-static
-void LoadTexture(void)
+static void
+LoadTexture(void)
 {
    GLboolean convolve = GL_FALSE;
 
@@ -1264,11 +1247,10 @@ void LoadTexture(void)
       }
 
       glEnable(GL_CONVOLUTION_2D);
-      glConvolutionParameteri(GL_CONVOLUTION_2D,
-                              GL_CONVOLUTION_BORDER_MODE, GL_CONSTANT_BORDER);
-      glConvolutionFilter2D(GL_CONVOLUTION_2D, GL_RGBA,
-                            FILTER_SIZE, FILTER_SIZE,
-                            GL_RGBA, GL_FLOAT, filter);
+      glConvolutionParameteri(GL_CONVOLUTION_2D, GL_CONVOLUTION_BORDER_MODE,
+                              GL_CONSTANT_BORDER);
+      glConvolutionFilter2D(GL_CONVOLUTION_2D, GL_RGBA, FILTER_SIZE,
+                            FILTER_SIZE, GL_RGBA, GL_FLOAT, filter);
 
       img = LoadRGBImage(TEXTURE_FILE, &w, &h, &format);
       if (!img) {
@@ -1276,11 +1258,10 @@ void LoadTexture(void)
          exit(1);
       }
 
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, w, h, 0,
-                   format, GL_UNSIGNED_BYTE, img);
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, w, h, 0, format, GL_UNSIGNED_BYTE,
+                   img);
       free(img);
-   }
-   else {
+   } else {
       if (!LoadRGBMipmaps(TEXTURE_FILE, GL_RGB)) {
          printf("Error: couldn't load texture image file %s\n", TEXTURE_FILE);
          exit(1);

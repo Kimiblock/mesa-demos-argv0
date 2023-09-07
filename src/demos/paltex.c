@@ -4,9 +4,9 @@
  * This program is in the public domain.
  */
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 #include <string.h>
 #ifdef _WIN32
 #include <windows.h>
@@ -19,23 +19,32 @@ static float Rot = 0.0;
 static GLboolean Anim = 1;
 
 
-static void Idle( void )
+static void
+Idle(void)
 {
-   float t = glutGet(GLUT_ELAPSED_TIME) * 0.001;  /* in seconds */
-   Rot = t * 360 / 4;  /* 1 rotation per 4 seconds */
+   float t = glutGet(GLUT_ELAPSED_TIME) * 0.001; /* in seconds */
+   Rot = t * 360 / 4;                            /* 1 rotation per 4 seconds */
    glutPostRedisplay();
 }
 
 
-static void Display( void )
+static void
+Display(void)
 {
    /* draw background gradient */
    glDisable(GL_TEXTURE_2D);
    glBegin(GL_POLYGON);
-   glColor3f(1.0, 0.0, 0.2); glVertex2f(-1.5, -1.0);
-   glColor3f(1.0, 0.0, 0.2); glVertex2f( 1.5, -1.0);
-   glColor3f(0.0, 0.0, 1.0); glVertex2f( 1.5,  1.0);
-   glColor3f(0.0, 0.0, 1.0); glVertex2f(-1.5,  1.0);
+   glColor3f(1.0, 0.0, 0.2);
+   glVertex2f(-1.5, -1.0);
+
+   glColor3f(1.0, 0.0, 0.2);
+   glVertex2f(1.5, -1.0);
+
+   glColor3f(0.0, 0.0, 1.0);
+   glVertex2f(1.5, 1.0);
+
+   glColor3f(0.0, 0.0, 1.0);
+   glVertex2f(-1.5, 1.0);
    glEnd();
 
    glPushMatrix();
@@ -43,10 +52,17 @@ static void Display( void )
 
    glEnable(GL_TEXTURE_2D);
    glBegin(GL_POLYGON);
-   glTexCoord2f(0, 1);  glVertex2f(-1, -0.5);
-   glTexCoord2f(1, 1);  glVertex2f( 1, -0.5);
-   glTexCoord2f(1, 0);  glVertex2f( 1,  0.5);
-   glTexCoord2f(0, 0);  glVertex2f(-1,  0.5);
+   glTexCoord2f(0, 1);
+   glVertex2f(-1, -0.5);
+
+   glTexCoord2f(1, 1);
+   glVertex2f(1, -0.5);
+
+   glTexCoord2f(1, 0);
+   glVertex2f(1, 0.5);
+
+   glTexCoord2f(0, 0);
+   glVertex2f(-1, 0.5);
    glEnd();
 
    glPopMatrix();
@@ -55,46 +71,49 @@ static void Display( void )
 }
 
 
-static void Reshape( int width, int height )
+static void
+Reshape(int width, int height)
 {
-   glViewport( 0, 0, width, height );
-   glMatrixMode( GL_PROJECTION );
+   glViewport(0, 0, width, height);
+   glMatrixMode(GL_PROJECTION);
    glLoadIdentity();
-   glOrtho( -1.5, 1.5, -1.0, 1.0, -1.0, 1.0 );
-   glMatrixMode( GL_MODELVIEW );
+   glOrtho(-1.5, 1.5, -1.0, 1.0, -1.0, 1.0);
+   glMatrixMode(GL_MODELVIEW);
    glLoadIdentity();
 }
 
 
-static void Key( unsigned char key, int x, int y )
+static void
+Key(unsigned char key, int x, int y)
 {
    (void) x;
    (void) y;
    switch (key) {
-      case 27:
-         exit(0);
-         break;
-      case 's':
-         Rot += 0.5;
-         break;
-      case ' ':
-         Anim = !Anim;
-         if (Anim)
-            glutIdleFunc( Idle );
-         else
-            glutIdleFunc( NULL );
-         break;
+   case 27:
+      exit(0);
+      break;
+   case 's':
+      Rot += 0.5;
+      break;
+   case ' ':
+      Anim = !Anim;
+      if (Anim)
+         glutIdleFunc(Idle);
+      else
+         glutIdleFunc(NULL);
+      break;
    }
    glutPostRedisplay();
 }
 
 
-static void Init( void )
+static void
+Init(void)
 {
 #define HEIGHT 8
-#define WIDTH 32
+#define WIDTH  32
    /* 257 = HEIGHT * WIDTH + 1 (for trailing '\0') */
-   static char texture[257] = {"\
+   static char texture[257] = { "\
                                 \
     MMM    EEEE   SSS    AAA    \
    M M M  E      S   S  A   A   \
@@ -102,8 +121,7 @@ static void Init( void )
    M M M  E         SS  AAAAA   \
    M   M  E      S   S  A   A   \
    M   M   EEEE   SSS   A   A   \
-                                "
-      };
+                                " };
    GLubyte table[256][4];
 
    if (!glutExtensionSupported("GL_EXT_paletted_texture")) {
@@ -112,7 +130,7 @@ static void Init( void )
    }
 
    /* load the color table for each texel-index */
-   memset(table, 0, 256*4);
+   memset(table, 0, 256 * 4);
    table[' '][0] = 255;
    table[' '][1] = 255;
    table[' '][2] = 255;
@@ -138,12 +156,12 @@ static void Init( void )
 
 #if defined(GL_EXT_shared_texture_palette) && defined(USE_SHARED_PALETTE)
    printf("Using shared palette\n");
-   glColorTableEXT(GL_SHARED_TEXTURE_PALETTE_EXT,    /* target */
-                   GL_RGBA,          /* internal format */
-                   256,              /* table size */
-                   GL_RGBA,          /* table format */
-                   GL_UNSIGNED_BYTE, /* table type */
-                   table);           /* the color table */
+   glColorTableEXT(GL_SHARED_TEXTURE_PALETTE_EXT, /* target */
+                   GL_RGBA,                       /* internal format */
+                   256,                           /* table size */
+                   GL_RGBA,                       /* table format */
+                   GL_UNSIGNED_BYTE,              /* table type */
+                   table);                        /* the color table */
    glEnable(GL_SHARED_TEXTURE_PALETTE_EXT);
 #else
    glColorTableEXT(GL_TEXTURE_2D,    /* target */
@@ -176,14 +194,14 @@ static void Init( void )
 }
 
 
-
 /*
  * Color ramp test
  */
-static void Init2( void )
+static void
+Init2(void)
 {
 #define HEIGHT 32
-#define WIDTH 256
+#define WIDTH  256
    static char texture[HEIGHT][WIDTH];
    GLubyte table[256][4];
    int i, j;
@@ -210,12 +228,12 @@ static void Init2( void )
 
 #if defined(GL_EXT_shared_texture_palette) && defined(USE_SHARED_PALETTE)
    printf("Using shared palette\n");
-   glColorTableEXT(GL_SHARED_TEXTURE_PALETTE_EXT,    /* target */
-                   GL_RGBA,          /* internal format */
-                   256,              /* table size */
-                   GL_RGBA,          /* table format */
-                   GL_UNSIGNED_BYTE, /* table type */
-                   table);           /* the color table */
+   glColorTableEXT(GL_SHARED_TEXTURE_PALETTE_EXT, /* target */
+                   GL_RGBA,                       /* internal format */
+                   256,                           /* table size */
+                   GL_RGBA,                       /* table format */
+                   GL_UNSIGNED_BYTE,              /* table type */
+                   table);                        /* the color table */
    glEnable(GL_SHARED_TEXTURE_PALETTE_EXT);
 #else
    glColorTableEXT(GL_TEXTURE_2D,    /* target */
@@ -246,22 +264,23 @@ static void Init2( void )
 }
 
 
-int main( int argc, char *argv[] )
+int
+main(int argc, char *argv[])
 {
-   glutInitWindowSize( 400, 300 );
-   glutInit( &argc, argv );
-   glutInitDisplayMode( GLUT_RGB | GLUT_DOUBLE );
+   glutInitWindowSize(400, 300);
+   glutInit(&argc, argv);
+   glutInitDisplayMode(GLUT_RGB | GLUT_DOUBLE);
    glutCreateWindow(argv[0]);
    gladLoaderLoadGL();
 
    Init();
    (void) Init2; /* silence warning */
 
-   glutReshapeFunc( Reshape );
-   glutKeyboardFunc( Key );
-   glutDisplayFunc( Display );
+   glutReshapeFunc(Reshape);
+   glutKeyboardFunc(Key);
+   glutDisplayFunc(Display);
    if (Anim)
-      glutIdleFunc( Idle );
+      glutIdleFunc(Idle);
 
    glutMainLoop();
    gladLoaderUnloadGL();

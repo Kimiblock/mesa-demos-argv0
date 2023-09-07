@@ -31,12 +31,14 @@
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+#include "glad/gl.h"
+
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
-#include "glad/gl.h"
+
 #include "glut_wrap.h"
 
 #define DEG_TO_RAD (3.14159 / 180.0)
@@ -44,10 +46,10 @@
 static GLint WindowWidth = 450, WindowHeight = 300;
 static GLfloat Xrot = 15, Yrot = 0, Zrot = 0;
 
-static GLfloat Red[4] = {1, 0, 0, 1};
-static GLfloat Green[4] = {0, 1, 0, 1};
-static GLfloat Blue[4] = {0, 0, 1, 1};
-static GLfloat Yellow[4] = {1, 1, 0, 1};
+static GLfloat Red[4] = { 1, 0, 0, 1 };
+static GLfloat Green[4] = { 0, 1, 0, 1 };
+static GLfloat Blue[4] = { 0, 0, 1, 1 };
+static GLfloat Yellow[4] = { 1, 1, 0, 1 };
 
 static GLfloat LightDist = 10;
 static GLfloat LightLatitude = 45.0;
@@ -97,117 +99,114 @@ static GLboolean HaveShadowAmbient = GL_FALSE;
 
 static GLint Operator = 0;
 static const GLenum OperatorFunc[8] = {
-   GL_LEQUAL, GL_LESS, GL_GEQUAL, GL_GREATER,
-   GL_EQUAL, GL_NOTEQUAL, GL_ALWAYS, GL_NEVER };
+   GL_LEQUAL, GL_LESS,     GL_GEQUAL, GL_GREATER,
+   GL_EQUAL,  GL_NOTEQUAL, GL_ALWAYS, GL_NEVER,
+};
 static const char *OperatorName[8] = {
-   "GL_LEQUAL", "GL_LESS", "GL_GEQUAL", "GL_GREATER",
-   "GL_EQUAL", "GL_NOTEQUAL", "GL_ALWAYS", "GL_NEVER" };
+   "GL_LEQUAL", "GL_LESS",     "GL_GEQUAL", "GL_GREATER",
+   "GL_EQUAL",  "GL_NOTEQUAL", "GL_ALWAYS", "GL_NEVER",
+};
 
 
 static GLuint DisplayMode;
-#define SHOW_SHADOWS        0
-#define SHOW_DEPTH_IMAGE    1
-#define SHOW_DEPTH_MAPPING  2
-#define SHOW_DISTANCE       3
+#define SHOW_SHADOWS       0
+#define SHOW_DEPTH_IMAGE   1
+#define SHOW_DEPTH_MAPPING 2
+#define SHOW_DISTANCE      3
 
 
+#define MAT4_MUL(dest_vec, src_mat, src_vec)            \
+   "DP4	" dest_vec ".x, " src_mat "[0], " src_vec ";\n" \
+   "DP4	" dest_vec ".y, " src_mat "[1], " src_vec ";\n" \
+   "DP4	" dest_vec ".z, " src_mat "[2], " src_vec ";\n" \
+   "DP4	" dest_vec ".w, " src_mat "[3], " src_vec ";\n"
 
-#define MAT4_MUL(dest_vec, src_mat, src_vec) \
-    "DP4	" dest_vec ".x, " src_mat "[0], " src_vec ";\n" \
-    "DP4	" dest_vec ".y, " src_mat "[1], " src_vec ";\n" \
-    "DP4	" dest_vec ".z, " src_mat "[2], " src_vec ";\n" \
-    "DP4	" dest_vec ".w, " src_mat "[3], " src_vec ";\n"
+#define MAT3_MUL(dest_vec, src_mat, src_vec)            \
+   "DP3	" dest_vec ".x, " src_mat "[0], " src_vec ";\n" \
+   "DP3	" dest_vec ".y, " src_mat "[1], " src_vec ";\n" \
+   "DP3	" dest_vec ".z, " src_mat "[2], " src_vec ";\n"
 
-#define MAT3_MUL(dest_vec, src_mat, src_vec) \
-    "DP3	" dest_vec ".x, " src_mat "[0], " src_vec ";\n" \
-    "DP3	" dest_vec ".y, " src_mat "[1], " src_vec ";\n" \
-    "DP3	" dest_vec ".z, " src_mat "[2], " src_vec ";\n"
+#define NORMALIZE(dest, src)             \
+   "DP3	" dest ".w, " src ", " src ";\n" \
+   "RSQ	" dest ".w, " dest ".w;\n"       \
+   "MUL	" dest ", " src ", " dest ".w;\n"
 
-#define NORMALIZE(dest, src) \
-    "DP3	" dest ".w, " src ", " src ";\n" \
-    "RSQ	" dest ".w, " dest ".w;\n" \
-    "MUL	" dest ", " src ", " dest ".w;\n"
-   
 /**
  * Vertex program for shadow mapping.
  */
 static const char vert_code[] =
-    "!!ARBvp1.0\n"
-    "ATTRIB iPos        = vertex.position;\n"
-    "ATTRIB iNorm       = vertex.normal;\n"
+   "!!ARBvp1.0\n"
+   "ATTRIB iPos        = vertex.position;\n"
+   "ATTRIB iNorm       = vertex.normal;\n"
 
-    "PARAM  mvinv[4]    = { state.matrix.modelview.invtrans };\n"
-    "PARAM  mvp[4]      = { state.matrix.mvp };\n"
-    "PARAM  mv[4]       = { state.matrix.modelview };\n"
-    "PARAM  texmat[4]   = { state.matrix.texture[0] };\n"
-    "PARAM  lightPos    = state.light[0].position;\n"
-    "PARAM  ambientCol  = state.lightprod[0].ambient;\n"
-    "PARAM  diffuseCol  = state.lightprod[0].diffuse;\n"
+   "PARAM  mvinv[4]    = { state.matrix.modelview.invtrans };\n"
+   "PARAM  mvp[4]      = { state.matrix.mvp };\n"
+   "PARAM  mv[4]       = { state.matrix.modelview };\n"
+   "PARAM  texmat[4]   = { state.matrix.texture[0] };\n"
+   "PARAM  lightPos    = state.light[0].position;\n"
+   "PARAM  ambientCol  = state.lightprod[0].ambient;\n"
+   "PARAM  diffuseCol  = state.lightprod[0].diffuse;\n"
 
-    "TEMP   n, lightVec;\n"
-    "ALIAS  V = lightVec;\n"
-    "ALIAS  NdotL = n;\n"
+   "TEMP   n, lightVec;\n"
+   "ALIAS  V = lightVec;\n"
+   "ALIAS  NdotL = n;\n"
 
-    "OUTPUT oPos = result.position;\n"
-    "OUTPUT oColor = result.color;\n"
-    "OUTPUT oTex = result.texcoord[0];\n"
+   "OUTPUT oPos = result.position;\n"
+   "OUTPUT oColor = result.color;\n"
+   "OUTPUT oTex = result.texcoord[0];\n"
 
-    /* Transform the vertex to clip coordinates. */
-    MAT4_MUL("oPos", "mvp",    "iPos")
+   /* Transform the vertex to clip coordinates. */
+   MAT4_MUL("oPos", "mvp", "iPos")
 
-    /* Transform the vertex to eye coordinates. */
-    MAT4_MUL("V",    "mv",     "iPos")
+   /* Transform the vertex to eye coordinates. */
+   MAT4_MUL("V", "mv", "iPos")
 
-    /* Transform the vertex to projected light coordinates. */
-    MAT4_MUL("oTex", "texmat", "iPos")
+   /* Transform the vertex to projected light coordinates. */
+   MAT4_MUL("oTex", "texmat", "iPos")
 
-    /* Transform the normal to eye coordinates. */
-    MAT3_MUL("n",    "mvinv",  "iNorm")
+   /* Transform the normal to eye coordinates. */
+   MAT3_MUL("n", "mvinv", "iNorm")
 
-    /* Calculate the vector from the vertex to the light in eye
-     * coordinates.
-     */
-    "SUB	lightVec, lightPos, V;\n"
-    NORMALIZE("lightVec", "lightVec")
+   /* Calculate the vector from the vertex to the light in eye
+    * coordinates.
+    */
+   "SUB	lightVec, lightPos, V;\n" NORMALIZE("lightVec", "lightVec")
 
-    /* Compute diffuse lighting coefficient.
-     */
-    "DP3	NdotL.x, n, lightVec;\n"
-    "MAX	NdotL.x, NdotL.x, {0.0};\n"
-    "MIN	NdotL.x, NdotL.x, {1.0};\n"
+   /* Compute diffuse lighting coefficient.
+    */
+   "DP3	NdotL.x, n, lightVec;\n"
+   "MAX	NdotL.x, NdotL.x, {0.0};\n"
+   "MIN	NdotL.x, NdotL.x, {1.0};\n"
 
-    /* Accumulate color contributions.
-     */
-    "MOV	oColor, diffuseCol;\n"
-    "MAD	oColor.xyz, NdotL.x, diffuseCol, ambientCol;\n"
-    "END\n"
-    ;
+   /* Accumulate color contributions.
+    */
+   "MOV	oColor, diffuseCol;\n"
+   "MAD	oColor.xyz, NdotL.x, diffuseCol, ambientCol;\n"
+   "END\n";
 
 static const char frag_code[] =
-    "!!ARBfp1.0\n"
+   "!!ARBfp1.0\n"
 
-    "TEMP   shadow, temp;\n"
+   "TEMP   shadow, temp;\n"
 
-    "TXP	shadow, fragment.texcoord[0], texture[0], 2D;\n"
-    "RCP	temp.x, fragment.texcoord[0].w;\n"
-    "MUL	temp.x, temp.x, fragment.texcoord[0].z;\n"
-    "SGE	shadow, shadow.x, temp.x;\n"
-    "MUL	result.color.rgb, fragment.color, shadow.x;\n"
-    "MOV	result.color.a, fragment.color;\n"
-    "END\n"
-    ;
+   "TXP	shadow, fragment.texcoord[0], texture[0], 2D;\n"
+   "RCP	temp.x, fragment.texcoord[0].w;\n"
+   "MUL	temp.x, temp.x, fragment.texcoord[0].z;\n"
+   "SGE	shadow, shadow.x, temp.x;\n"
+   "MUL	result.color.rgb, fragment.color, shadow.x;\n"
+   "MOV	result.color.a, fragment.color;\n"
+   "END\n";
 
 static const char frag_shadow_code[] =
-    "!!ARBfp1.0\n"
-    "OPTION ARB_fragment_program_shadow;\n"
+   "!!ARBfp1.0\n"
+   "OPTION ARB_fragment_program_shadow;\n"
 
-    "TEMP   shadow;\n"
+   "TEMP   shadow;\n"
 
-    "TXP	shadow, fragment.texcoord[0], texture[0], SHADOW2D;\n"
-    "MUL	result.color.rgb, fragment.color, shadow.x;\n"
-    "MOV	result.color.a, fragment.color.a;\n"
-    "END\n"
-    ;
+   "TXP	shadow, fragment.texcoord[0], texture[0], SHADOW2D;\n"
+   "MUL	result.color.rgb, fragment.color, shadow.x;\n"
+   "MOV	result.color.a, fragment.color.a;\n"
+   "END\n";
 
 static void
 DrawScene(void)
@@ -244,9 +243,9 @@ DrawScene(void)
    glNormal3f(0, 1, 0);
    glBegin(GL_POLYGON);
    glVertex3f(-k, 0, -k);
-   glVertex3f( k, 0, -k);
-   glVertex3f( k, 0,  k);
-   glVertex3f(-k, 0,  k);
+   glVertex3f(k, 0, -k);
+   glVertex3f(k, 0, k);
+   glVertex3f(-k, 0, k);
    glEnd();
    glPopMatrix();
 }
@@ -254,7 +253,7 @@ DrawScene(void)
 
 /**
  * Calculate modelview and project matrices for the light
- * 
+ *
  * Stores the results in \c lightProjection (projection matrix) and
  * \c lightModelview (modelview matrix).
  */
@@ -288,7 +287,8 @@ MakeShadowMatrix(const GLfloat lightPos[4], const GLfloat spotDir[3],
 /**
  * Load \c GL_TEXTURE matrix with light's MVP matrix.
  */
-static void SetShadowTextureMatrix(void)
+static void
+SetShadowTextureMatrix(void)
 {
    static const GLfloat biasMatrix[16] = {
       0.5, 0.0, 0.0, 0.0,
@@ -361,9 +361,9 @@ EnableDistanceTexgen(const GLfloat lightPos[4], const GLfloat lightDir[3],
    sPlane[0] = lightDir[0] / d / m;
    sPlane[1] = lightDir[1] / d / m;
    sPlane[2] = lightDir[2] / d / m;
-   sPlane[3] = -(sPlane[0] * nearPoint[0]
-               + sPlane[1] * nearPoint[1]
-               + sPlane[2] * nearPoint[2]);
+   sPlane[3] = -(sPlane[0] * nearPoint[0] +
+                 sPlane[1] * nearPoint[1] +
+                 sPlane[2] * nearPoint[2]);
 
    glTexGenfv(GL_S, GL_EYE_PLANE, sPlane);
    glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
@@ -404,18 +404,15 @@ static void
 RenderShadowMap(void)
 {
    GLenum depthFormat; /* GL_DEPTH_COMPONENT or GL_DEPTH_STENCIL_EXT */
-   GLenum depthType; /* GL_UNSIGNED_INT_24_8_EXT or GL_UNSIGNED_INT */
+   GLenum depthType;   /* GL_UNSIGNED_INT_24_8_EXT or GL_UNSIGNED_INT */
 
    if (WindowWidth >= 1024 && WindowHeight >= 1024) {
       ShadowTexWidth = ShadowTexHeight = 1024;
-   }
-   else if (WindowWidth >= 512 && WindowHeight >= 512) {
+   } else if (WindowWidth >= 512 && WindowHeight >= 512) {
       ShadowTexWidth = ShadowTexHeight = 512;
-   }
-   else if (WindowWidth >= 256 && WindowHeight >= 256) {
+   } else if (WindowWidth >= 256 && WindowHeight >= 256) {
       ShadowTexWidth = ShadowTexHeight = 256;
-   }
-   else {
+   } else {
       ShadowTexWidth = ShadowTexHeight = 128;
    }
    printf("Rendering %d x %d depth texture\n", ShadowTexWidth, ShadowTexHeight);
@@ -423,8 +420,7 @@ RenderShadowMap(void)
    if (UsePackedDepthStencil) {
       depthFormat = GL_DEPTH_STENCIL_EXT;
       depthType = GL_UNSIGNED_INT_24_8_EXT;
-   }
-   else {
+   } else {
       depthFormat = GL_DEPTH_COMPONENT;
       depthType = GL_UNSIGNED_INT;
    }
@@ -438,9 +434,8 @@ RenderShadowMap(void)
    if (UseFBO) {
       GLenum fbo_status;
 
-      glTexImage2D(GL_TEXTURE_2D, 0, depthFormat,
-                   ShadowTexWidth, ShadowTexHeight, 0,
-                   depthFormat, depthType, NULL);
+      glTexImage2D(GL_TEXTURE_2D, 0, depthFormat, ShadowTexWidth,
+                   ShadowTexHeight, 0, depthFormat, depthType, NULL);
 
       /* Set the filter mode so that the texture is texture-complete.
        * Otherwise it will cause the framebuffer to fail the framebuffer
@@ -470,27 +465,24 @@ RenderShadowMap(void)
    if (UseFBO) {
       /* all done! */
       glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
-   }
-   else {
+   } else {
       /*
        * copy depth buffer into the texture map
        */
       if (DisplayMode == SHOW_DEPTH_MAPPING) {
          /* load depth image as gray-scale luminance texture */
-         GLuint *depth = (GLuint *)
-            malloc(ShadowTexWidth * ShadowTexHeight * sizeof(GLuint));
+         GLuint *depth = (GLuint *) malloc(ShadowTexWidth * ShadowTexHeight *
+                                           sizeof(GLuint));
          assert(depth);
-         glReadPixels(0, 0, ShadowTexWidth, ShadowTexHeight,
-                      depthFormat, depthType, depth);
-         glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE,
-                      ShadowTexWidth, ShadowTexHeight, 0,
-                      GL_LUMINANCE, GL_UNSIGNED_INT, depth);
+         glReadPixels(0, 0, ShadowTexWidth, ShadowTexHeight, depthFormat,
+                      depthType, depth);
+         glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, ShadowTexWidth,
+                      ShadowTexHeight, 0, GL_LUMINANCE, GL_UNSIGNED_INT, depth);
          free(depth);
-      }
-      else {
+      } else {
          /* The normal shadow case - a real depth texture */
-         glCopyTexImage2D(GL_TEXTURE_2D, 0, depthFormat,
-                          0, 0, ShadowTexWidth, ShadowTexHeight, 0);
+         glCopyTexImage2D(GL_TEXTURE_2D, 0, depthFormat, 0, 0, ShadowTexWidth,
+                          ShadowTexHeight, 0);
          if (UsePackedDepthStencil) {
             /* debug check */
             GLint intFormat;
@@ -537,10 +529,17 @@ ShowShadowMap(void)
    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
 
    glBegin(GL_POLYGON);
-   glTexCoord2f(0, 0);  glVertex2f(0, 0);
-   glTexCoord2f(1, 0);  glVertex2f(ShadowTexWidth, 0);
-   glTexCoord2f(1, 1);  glVertex2f(ShadowTexWidth, ShadowTexHeight);
-   glTexCoord2f(0, 1);  glVertex2f(0, ShadowTexHeight);
+   glTexCoord2f(0, 0);
+   glVertex2f(0, 0);
+
+   glTexCoord2f(1, 0);
+   glVertex2f(ShadowTexWidth, 0);
+
+   glTexCoord2f(1, 1);
+   glVertex2f(ShadowTexWidth, ShadowTexHeight);
+
+   glTexCoord2f(0, 1);
+   glVertex2f(0, ShadowTexHeight);
    glEnd();
 
    glDisable(GL_TEXTURE_2D);
@@ -557,8 +556,7 @@ Display(void)
 {
    GLenum error;
 
-   ComputeLightPos(LightDist, LightLatitude, LightLongitude,
-                   LightPos, SpotDir);
+   ComputeLightPos(LightDist, LightLatitude, LightLongitude, LightPos, SpotDir);
 
    if (NeedNewShadowMap) {
       MakeShadowMatrix(LightPos, SpotDir, SpotAngle, ShadowNear, ShadowFar);
@@ -569,8 +567,7 @@ Display(void)
    glViewport(0, 0, WindowWidth, WindowHeight);
    if (DisplayMode == SHOW_DEPTH_IMAGE) {
       ShowShadowMap();
-   }
-   else {
+   } else {
       /* prepare to draw scene from camera's view */
       const GLfloat ar = (GLfloat) WindowWidth / (GLfloat) WindowHeight;
 
@@ -592,32 +589,30 @@ Display(void)
       if (LinearFilter) {
          glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
          glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-      }
-      else {
+      } else {
          glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
          glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
       }
 
       if (DisplayMode == SHOW_DEPTH_MAPPING) {
          if (HaveShadow) {
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE_ARB, GL_NONE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE_ARB,
+                            GL_NONE);
          }
          glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
          glEnable(GL_TEXTURE_2D);
 
          SetShadowTextureMatrix();
          EnableIdentityTexgen();
-      }
-      else if (DisplayMode == SHOW_DISTANCE) {
+      } else if (DisplayMode == SHOW_DISTANCE) {
          glMatrixMode(GL_TEXTURE);
          glLoadIdentity();
          glMatrixMode(GL_MODELVIEW);
-         EnableDistanceTexgen(LightPos, SpotDir, ShadowNear+Bias, ShadowFar);
+         EnableDistanceTexgen(LightPos, SpotDir, ShadowNear + Bias, ShadowFar);
          glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
          glEnable(GL_TEXTURE_1D);
          assert(!glIsEnabled(GL_TEXTURE_2D));
-      }
-      else {
+      } else {
          assert(DisplayMode == SHOW_SHADOWS);
          if (HaveShadow) {
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE_ARB,
@@ -626,8 +621,7 @@ Display(void)
 
          if (curr_frag > 0) {
             glEnable(GL_FRAGMENT_PROGRAM_ARB);
-         }
-         else {
+         } else {
             glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
          }
          glEnable(GL_TEXTURE_2D);
@@ -636,8 +630,7 @@ Display(void)
 
          if (UseVP) {
             glEnable(GL_VERTEX_PROGRAM_ARB);
-         }
-         else {
+         } else {
             glEnable(GL_LIGHTING);
             EnableIdentityTexgen();
          }
@@ -647,8 +640,7 @@ Display(void)
 
       if (UseVP) {
          glDisable(GL_VERTEX_PROGRAM_ARB);
-      }
-      else {
+      } else {
          DisableTexgen();
          glDisable(GL_LIGHTING);
       }
@@ -701,91 +693,89 @@ Key(unsigned char key, int x, int y)
    (void) x;
    (void) y;
    switch (key) {
-      case 'a':
-         Anim = !Anim;
-         if (Anim)
-            glutIdleFunc(Idle);
-         else
-            glutIdleFunc(NULL);
-         break;
-      case 'b':
-         Bias -= 0.01;
-         printf("Bias %g\n", Bias);
-         break;
-      case 'B':
-         Bias += 0.01;
-         printf("Bias %g\n", Bias);
-         break;
-      case 'd':
-         DisplayMode = SHOW_DISTANCE;
-         break;
-      case 'f':
-         LinearFilter = !LinearFilter;
-         printf("%s filtering\n", LinearFilter ? "Bilinear" : "Nearest");
-         break;
-      case 'i':
-         DisplayMode = SHOW_DEPTH_IMAGE;
-         break;
-      case 'm':
-         DisplayMode = SHOW_DEPTH_MAPPING;
-         break;
-      case 'M':
-         curr_frag = (1 + curr_frag) % max_frag;
-         if (!HaveShadow && (curr_frag == 0)) {
-            curr_frag = 1;
-         }
+   case 'a':
+      Anim = !Anim;
+      if (Anim)
+         glutIdleFunc(Idle);
+      else
+         glutIdleFunc(NULL);
+      break;
+   case 'b':
+      Bias -= 0.01;
+      printf("Bias %g\n", Bias);
+      break;
+   case 'B':
+      Bias += 0.01;
+      printf("Bias %g\n", Bias);
+      break;
+   case 'd':
+      DisplayMode = SHOW_DISTANCE;
+      break;
+   case 'f':
+      LinearFilter = !LinearFilter;
+      printf("%s filtering\n", LinearFilter ? "Bilinear" : "Nearest");
+      break;
+   case 'i':
+      DisplayMode = SHOW_DEPTH_IMAGE;
+      break;
+   case 'm':
+      DisplayMode = SHOW_DEPTH_MAPPING;
+      break;
+   case 'M':
+      curr_frag = (1 + curr_frag) % max_frag;
+      if (!HaveShadow && (curr_frag == 0)) {
+         curr_frag = 1;
+      }
 
-         printf("Using fragment %s\n", FragProgNames[curr_frag]);
+      printf("Using fragment %s\n", FragProgNames[curr_frag]);
 
-         if (HaveFP) {
-            glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, frag_progs[curr_frag]);
+      if (HaveFP) {
+         glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, frag_progs[curr_frag]);
+      }
+      break;
+   case 'n':
+   case 's':
+   case ' ':
+      DisplayMode = SHOW_SHADOWS;
+      break;
+   case 'o':
+      if (HaveEXTshadowFuncs) {
+         Operator++;
+         if (Operator >= 8)
+            Operator = 0;
+         printf("Operator: %s\n", OperatorName[Operator]);
+         if (HaveShadow) {
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC_ARB,
+                            OperatorFunc[Operator]);
          }
-         break;
-      case 'n':
-      case 's':
-      case ' ':
-         DisplayMode = SHOW_SHADOWS;
-         break;
-      case 'o':
-         if (HaveEXTshadowFuncs) {
-            Operator++;
-            if (Operator >= 8)
-               Operator = 0;
-            printf("Operator: %s\n", OperatorName[Operator]);
-            if (HaveShadow) {
-               glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC_ARB,
-                               OperatorFunc[Operator]);
-            }
-         }
-         break;
-      case 'p':
-         UsePackedDepthStencil = !UsePackedDepthStencil;
-         if (UsePackedDepthStencil && !HavePackedDepthStencil) {
-            printf("Sorry, GL_EXT_packed_depth_stencil not supported\n");
-            UsePackedDepthStencil = GL_FALSE;
-         }
-         else {
-            printf("Use GL_DEPTH_STENCIL_EXT: %d\n", UsePackedDepthStencil);
-            /* Don't really need to regenerate shadow map texture, but do so
-             * to exercise more code more often.
-             */
-            NeedNewShadowMap = GL_TRUE;
-         }
-         break;
-      case 'v':
-         UseVP = !UseVP && HaveVP;
-         printf("Using vertex %s mode.\n",
-                UseVP ? "program" : "fixed-function");
-         break;
-      case 'z':
-         Zrot -= step;
-         break;
-      case 'Z':
-         Zrot += step;
-         break;
-      case 27:
-         exit(0);
-         break;
+      }
+      break;
+   case 'p':
+      UsePackedDepthStencil = !UsePackedDepthStencil;
+      if (UsePackedDepthStencil && !HavePackedDepthStencil) {
+         printf("Sorry, GL_EXT_packed_depth_stencil not supported\n");
+         UsePackedDepthStencil = GL_FALSE;
+      } else {
+         printf("Use GL_DEPTH_STENCIL_EXT: %d\n", UsePackedDepthStencil);
+         /* Don't really need to regenerate shadow map texture, but do so
+          * to exercise more code more often.
+          */
+         NeedNewShadowMap = GL_TRUE;
+      }
+      break;
+   case 'v':
+      UseVP = !UseVP && HaveVP;
+      printf("Using vertex %s mode.\n", UseVP ? "program" : "fixed-function");
+      break;
+   case 'z':
+      Zrot -= step;
+      break;
+   case 'Z':
+      Zrot += step;
+      break;
+   case 27:
+      exit(0);
+      break;
    }
    fflush(stdout);
    glutPostRedisplay();
@@ -800,30 +790,30 @@ SpecialKey(int key, int x, int y)
    (void) x;
    (void) y;
    switch (key) {
-      case GLUT_KEY_UP:
-         if (mod)
-            LightLatitude += step;
-         else
-            Xrot += step;
-         break;
-      case GLUT_KEY_DOWN:
-         if (mod)
-            LightLatitude -= step;
-         else
-            Xrot -= step;
-         break;
-      case GLUT_KEY_LEFT:
-         if (mod)
-            LightLongitude += step;
-         else
-            Yrot += step;
-         break;
-      case GLUT_KEY_RIGHT:
-         if (mod)
-            LightLongitude -= step;
-         else
-            Yrot -= step;
-         break;
+   case GLUT_KEY_UP:
+      if (mod)
+         LightLatitude += step;
+      else
+         Xrot += step;
+      break;
+   case GLUT_KEY_DOWN:
+      if (mod)
+         LightLatitude -= step;
+      else
+         Xrot -= step;
+      break;
+   case GLUT_KEY_LEFT:
+      if (mod)
+         LightLongitude += step;
+      else
+         Yrot += step;
+      break;
+   case GLUT_KEY_RIGHT:
+      if (mod)
+         LightLongitude -= step;
+      else
+         Yrot -= step;
+      break;
    }
    if (mod)
       NeedNewShadowMap = GL_TRUE;
@@ -833,7 +823,8 @@ SpecialKey(int key, int x, int y)
 
 
 /* A helper for finding errors in program strings */
-static int FindLine( const char *program, int position )
+static int
+FindLine(const char *program, int position)
 {
    int i, line = 1;
    for (i = 0; i < position; i++) {
@@ -851,11 +842,10 @@ compile_program(GLenum target, const char *code)
    GLint errorPos;
 
 
-   glGenProgramsARB(1, & p);
+   glGenProgramsARB(1, &p);
 
    glBindProgramARB(target, p);
-   glProgramStringARB(target, GL_PROGRAM_FORMAT_ASCII_ARB,
-                      strlen(code), code);
+   glProgramStringARB(target, GL_PROGRAM_FORMAT_ASCII_ARB, strlen(code), code);
    glGetIntegerv(GL_PROGRAM_ERROR_POSITION_ARB, &errorPos);
    if (glGetError() != GL_NO_ERROR || errorPos != -1) {
       int l = FindLine(code, errorPos);
@@ -871,7 +861,7 @@ compile_program(GLenum target, const char *code)
 static void
 Init(void)
 {
-   static const GLfloat borderColor[4] = {1.0, 0.0, 0.0, 0.0};
+   static const GLfloat borderColor[4] = { 1.0, 0.0, 0.0, 0.0 };
 
    if (!glutExtensionSupported("GL_ARB_depth_texture")) {
       printf("Sorry, this demo requires the GL_ARB_depth_texture extension\n");
@@ -885,7 +875,7 @@ Init(void)
 
    if (!HaveShadow && !HaveFP) {
       printf("Sorry, this demo requires either the GL_ARB_shadow extension "
-	     "or the GL_ARB_fragment_program extension\n");
+             "or the GL_ARB_fragment_program extension\n");
       exit(1);
    }
 
@@ -905,7 +895,8 @@ Init(void)
 
    HaveEXTshadowFuncs = glutExtensionSupported("GL_EXT_shadow_funcs");
 
-   HavePackedDepthStencil = glutExtensionSupported("GL_EXT_packed_depth_stencil");
+   HavePackedDepthStencil =
+      glutExtensionSupported("GL_EXT_packed_depth_stencil");
    UsePackedDepthStencil = HavePackedDepthStencil;
 
 #if defined(GL_EXT_framebuffer_object)
@@ -939,8 +930,7 @@ Init(void)
    if (UseFBO) {
       glGenFramebuffersEXT(1, &ShadowFBO);
       glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, ShadowFBO);
-      glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT,
-                                   GL_COLOR_ATTACHMENT0_EXT,
+      glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT,
                                    GL_RENDERBUFFER_EXT, 0);
       glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT,
                                 GL_TEXTURE_2D, ShadowTexture, 0);
@@ -962,8 +952,8 @@ Init(void)
       GLubyte image[256];
       for (i = 0; i < 256; i++)
          image[i] = i;
-      glTexImage1D(GL_TEXTURE_1D, 0, GL_LUMINANCE,
-                   256, 0, GL_LUMINANCE, GL_UNSIGNED_BYTE, image);
+      glTexImage1D(GL_TEXTURE_1D, 0, GL_LUMINANCE, 256, 0, GL_LUMINANCE,
+                   GL_UNSIGNED_BYTE, image);
    }
 
    if (HaveVP) {
@@ -978,10 +968,10 @@ Init(void)
       frag_progs[1] = compile_program(GL_FRAGMENT_PROGRAM_ARB, frag_code);
       max_frag = 2;
    }
-   
+
    if (HaveFP && HaveFP_Shadow) {
-      frag_progs[2] = compile_program(GL_FRAGMENT_PROGRAM_ARB, 
-                                      frag_shadow_code);
+      frag_progs[2] =
+         compile_program(GL_FRAGMENT_PROGRAM_ARB, frag_shadow_code);
       max_frag = 3;
    }
 

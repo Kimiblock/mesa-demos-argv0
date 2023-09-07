@@ -9,23 +9,23 @@
  * Brian Paul  May 1997  This program is in the public domain.
  */
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 #include <string.h>
-#include "glut_wrap.h"
 
+#include "glut_wrap.h"
 #include "readtex.h"
 
 #define TEXTURE_FILE DEMOS_DATA_DIR "reflect.rgb"
 
-#define LIT 1
-#define TEXTURED 2
-#define REFLECT 3
-#define ANIMATE 10
-#define POINT_FILTER 20
+#define LIT           1
+#define TEXTURED      2
+#define REFLECT       3
+#define ANIMATE       10
+#define POINT_FILTER  20
 #define LINEAR_FILTER 21
-#define QUIT 100
+#define QUIT          100
 
 static GLint Win = -1;
 
@@ -40,7 +40,8 @@ static GLint T0 = 0;
 static GLint Frames = 0;
 
 
-static void Idle( void )
+static void
+Idle(void)
 {
    static double t0 = -1.;
    double dt, t = glutGet(GLUT_ELAPSED_TIME) / 1000.0;
@@ -57,9 +58,10 @@ static void Idle( void )
 }
 
 
-static void Display( void )
+static void
+Display(void)
 {
-   glClear( GL_COLOR_BUFFER_BIT );
+   glClear(GL_COLOR_BUFFER_BIT);
 
    glPushMatrix();
    glRotatef(Xrot, 1.0, 0.0, 0.0);
@@ -87,19 +89,21 @@ static void Display( void )
 }
 
 
-static void Reshape( int width, int height )
+static void
+Reshape(int width, int height)
 {
-   glViewport( 0, 0, width, height );
-   glMatrixMode( GL_PROJECTION );
+   glViewport(0, 0, width, height);
+   glMatrixMode(GL_PROJECTION);
    glLoadIdentity();
-   glFrustum( -1.0, 1.0, -1.0, 1.0, 10.0, 100.0 );
-   glMatrixMode( GL_MODELVIEW );
+   glFrustum(-1.0, 1.0, -1.0, 1.0, 10.0, 100.0);
+   glMatrixMode(GL_MODELVIEW);
    glLoadIdentity();
-   glTranslatef( 0.0, 0.0, -70.0 );
+   glTranslatef(0.0, 0.0, -70.0);
 }
 
 
-static void SetMode(GLuint m)
+static void
+SetMode(GLuint m)
 {
    /* disable everything */
    glDisable(GL_LIGHTING);
@@ -108,13 +112,11 @@ static void SetMode(GLuint m)
    glDisable(GL_TEXTURE_GEN_T);
 
    /* enable what's needed */
-   if (m==LIT) {
+   if (m == LIT) {
       glEnable(GL_LIGHTING);
-   }
-   else if (m==TEXTURED) {
+   } else if (m == TEXTURED) {
       glEnable(GL_TEXTURE_2D);
-   }
-   else if (m==REFLECT) {
+   } else if (m == REFLECT) {
       glEnable(GL_TEXTURE_2D);
       glEnable(GL_TEXTURE_GEN_S);
       glEnable(GL_TEXTURE_GEN_T);
@@ -122,79 +124,79 @@ static void SetMode(GLuint m)
 }
 
 
-static void ModeMenu(int entry)
+static void
+ModeMenu(int entry)
 {
-   if (entry==ANIMATE) {
+   if (entry == ANIMATE) {
       Animate = !Animate;
       if (Animate)
          glutIdleFunc(Idle);
       else
          glutIdleFunc(NULL);
-   }
-   else if (entry==POINT_FILTER) {
+   } else if (entry == POINT_FILTER) {
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-   }
-   else if (entry==LINEAR_FILTER) {
+   } else if (entry == LINEAR_FILTER) {
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-   }
-   else if (entry==QUIT) {
+   } else if (entry == QUIT) {
       exit(0);
-   }
-   else {
+   } else {
       SetMode(entry);
    }
    glutPostRedisplay();
 }
 
 
-static void Key( unsigned char key, int x, int y )
+static void
+Key(unsigned char key, int x, int y)
 {
    (void) x;
    (void) y;
    switch (key) {
-      case ' ':
+   case ' ':
       Animate = !Animate;
       if (Animate)
          glutIdleFunc(Idle);
       else
          glutIdleFunc(NULL);
       break;
-      case 27:
-         glutDestroyWindow(Win);
-         exit(0);
-         break;
+   case 27:
+      glutDestroyWindow(Win);
+      exit(0);
+      break;
    }
    glutPostRedisplay();
 }
 
 
-static void SpecialKey( int key, int x, int y )
+static void
+SpecialKey(int key, int x, int y)
 {
    float step = 3.0;
    (void) x;
    (void) y;
 
    switch (key) {
-      case GLUT_KEY_UP:
-         Xrot += step;
-         break;
-      case GLUT_KEY_DOWN:
-         Xrot -= step;
-         break;
-      case GLUT_KEY_LEFT:
-         Yrot += step;
-         break;
-      case GLUT_KEY_RIGHT:
-         Yrot -= step;
-         break;
+   case GLUT_KEY_UP:
+      Xrot += step;
+      break;
+   case GLUT_KEY_DOWN:
+      Xrot -= step;
+      break;
+   case GLUT_KEY_LEFT:
+      Yrot += step;
+      break;
+   case GLUT_KEY_RIGHT:
+      Yrot -= step;
+      break;
    }
    glutPostRedisplay();
 }
 
 
-static void Init( int argc, char *argv[] )
+static void
+Init(int argc, char *argv[])
 {
    GLUquadricObj *q = gluNewQuadric();
    CylinderObj = glGenLists(1);
@@ -222,8 +224,8 @@ static void Init( int argc, char *argv[] )
    /* lighting */
    glEnable(GL_LIGHTING);
    {
-      GLfloat gray[4] = {0.2, 0.2, 0.2, 1.0};
-      GLfloat white[4] = {1.0, 1.0, 1.0, 1.0};
+      GLfloat gray[4] = { 0.2, 0.2, 0.2, 1.0 };
+      GLfloat white[4] = { 1.0, 1.0, 1.0, 1.0 };
       GLfloat teal[4] = { 0.0, 1.0, 0.8, 1.0 };
       glMaterialfv(GL_FRONT, GL_DIFFUSE, teal);
       glLightfv(GL_LIGHT0, GL_AMBIENT, gray);
@@ -246,11 +248,11 @@ static void Init( int argc, char *argv[] )
       exit(1);
    }
 
-   glEnable(GL_CULL_FACE);  /* don't need Z testing for convex objects */
+   glEnable(GL_CULL_FACE); /* don't need Z testing for convex objects */
 
    SetMode(LIT);
 
-   if (argc > 1 && strcmp(argv[1], "-info")==0) {
+   if (argc > 1 && strcmp(argv[1], "-info") == 0) {
       printf("GL_RENDERER   = %s\n", (char *) glGetString(GL_RENDERER));
       printf("GL_VERSION    = %s\n", (char *) glGetString(GL_VERSION));
       printf("GL_VENDOR     = %s\n", (char *) glGetString(GL_VENDOR));
@@ -259,21 +261,22 @@ static void Init( int argc, char *argv[] )
 }
 
 
-int main( int argc, char *argv[] )
+int
+main(int argc, char *argv[])
 {
-   glutInitWindowSize( 400, 400 );
-   glutInit( &argc, argv );
-   glutInitDisplayMode( GLUT_RGB | GLUT_DOUBLE );
+   glutInitWindowSize(400, 400);
+   glutInit(&argc, argv);
+   glutInitDisplayMode(GLUT_RGB | GLUT_DOUBLE);
 
-   Win = glutCreateWindow(argv[0] );
+   Win = glutCreateWindow(argv[0]);
 
    Init(argc, argv);
 
-   glutReshapeFunc( Reshape );
-   glutKeyboardFunc( Key );
-   glutSpecialFunc( SpecialKey );
-   glutDisplayFunc( Display );
-   glutIdleFunc( Idle );
+   glutReshapeFunc(Reshape);
+   glutKeyboardFunc(Key);
+   glutSpecialFunc(SpecialKey);
+   glutDisplayFunc(Display);
+   glutIdleFunc(Idle);
 
    glutCreateMenu(ModeMenu);
    glutAddMenuEntry("Lit", LIT);
