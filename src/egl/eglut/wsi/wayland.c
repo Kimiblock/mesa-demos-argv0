@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+#include <wayland-client-core.h>
 #include <wayland-client.h>
 #include <wayland-egl.h>
 
@@ -523,6 +524,14 @@ event_loop(void)
           * redraw; kickstart it by redrawing immediately. */
          if (_eglut->redisplay)
             draw(&window);
+
+         /* Once the client has finished all work, signal to the wl_display
+          * that we are ready to read events. wl_display_prepare_read() fails
+          * if the event queue is not empty though, so try to dispatch all
+          * previous events until the call succeeds.
+          */
+         while (wl_display_prepare_read(display.display) != 0)
+            wl_display_dispatch_pending(display.display);
       }
 
       ret = wl_display_flush(display.display);
@@ -534,23 +543,41 @@ event_loop(void)
          pollfds[0].events &= ~POLLOUT; /* successfully flushed */
 
       unsigned poll_count = 2 + (display.seat.rate > 0);
-      if (poll(pollfds, poll_count, -1) == -1)
+      if (poll(pollfds, poll_count, -1) == -1) {
+         /* In case of a failure, we won't be reading from the display fd
+          * anymore. Cancel the read signal to avoid deadlocking inside Mesa.
+          */
+         wl_display_cancel_read(display.display);
          break;
+      }
 
       if ((pollfds[0].revents | pollfds[1].revents) &
           (POLLERR | POLLHUP | POLLNVAL))
+      {
+         wl_display_cancel_read(display.display);
          break;
+      }
 
       if (pollfds[0].events & POLLOUT) {
-         if (!(pollfds[0].revents & POLLOUT))
+         if (!(pollfds[0].revents & POLLOUT)) {
+            wl_display_cancel_read(display.display);
             continue; /* block until we can flush */
+         }
          pollfds[0].events &= ~POLLOUT;
       }
 
+
       if (pollfds[0].revents & POLLIN) {
-         ret = wl_display_dispatch(display.display);
+         wl_display_read_events(display.display);
+
+         /* wl_display_dispatch() will implicitly perform a read, which we
+          * don't want. Use the _pending() version instead.
+          */
+         ret = wl_display_dispatch_pending(display.display);
          if (ret == -1)
             break;
+      } else {
+         wl_display_cancel_read(display.display);
       }
 
       ret = wl_display_flush(display.display);

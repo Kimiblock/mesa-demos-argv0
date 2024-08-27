@@ -392,6 +392,14 @@ static bool update_window()
       if (!(pollfds[0].events & POLLOUT))
          wl_display_dispatch_pending(display);
 
+      /* Once the client has finished all work, signal to the wl_display
+       * that we are ready to read events. wl_display_prepare_read() fails
+       * if the event queue is not empty though, so try to dispatch all
+       * previous events until the call succeeds.
+       */
+      while (wl_display_prepare_read(display) != 0)
+         wl_display_dispatch_pending(display);
+
       ret = wl_display_flush(display);
       if (ret < 0 && errno != EAGAIN)
          break; /* fatal error; socket is broken */
@@ -401,22 +409,31 @@ static bool update_window()
          pollfds[0].events &= ~POLLOUT; /* successfully flushed */
 
       unsigned poll_count = 2 + (keyboard_data.rate > 0);
-      if (poll(pollfds, poll_count, 0) == -1)
+      if (poll(pollfds, poll_count, 0) == -1) {
+         wl_display_cancel_read(display);
          break;
+      }
 
-      if (pollfds[0].revents & (POLLERR | POLLHUP | POLLNVAL))
+      if (pollfds[0].revents & (POLLERR | POLLHUP | POLLNVAL)) {
+         wl_display_cancel_read(display);
          break;
+      }
 
       if (pollfds[0].events & POLLOUT) {
-         if (!(pollfds[0].revents & POLLOUT))
+         if (!(pollfds[0].revents & POLLOUT)) {
+            wl_display_cancel_read(display);
             continue; /* block until we can flush */
+         }
          pollfds[0].events &= ~POLLOUT;
       }
 
       if (pollfds[0].revents & POLLIN) {
-         ret = wl_display_dispatch(display);
+         wl_display_read_events(display);
+         ret = wl_display_dispatch_pending(display);
          if (ret == -1)
             break;
+      } else {
+         wl_display_cancel_read(display);
       }
 
       ret = wl_display_flush(display);
