@@ -74,6 +74,12 @@ endif
 dep_libdecor = null_dep
 if dep_wayland.found()
   dep_libdecor = dependency('libdecor-0', version: '>= 0.1')
+  if dep_libdecor.type_name() == 'internal' or cc.has_function(
+    'libdecor_frame_set_handle_cursor',
+    dependencies: dep_libdecor,
+  )
+    add_project_arguments(['-DHAVE_LIBDECOR_FRAME_SET_CURSOR'], language: 'c')
+  endif
 endif
 
 dep_threads = dependency('threads')
