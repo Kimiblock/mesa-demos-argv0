@@ -428,13 +428,19 @@ static bool update_window()
       }
 
       if (pollfds[0].revents & POLLIN) {
-         wl_display_read_events(display);
-         ret = wl_display_dispatch_pending(display);
+         ret = wl_display_read_events(display);
          if (ret == -1)
             break;
       } else {
          wl_display_cancel_read(display);
       }
+
+      /* wl_display_dispatch() will implicitly perform a read, which we
+       * don't want. Use the _pending() version instead.
+       */
+      ret = wl_display_dispatch_pending(display);
+      if (ret == -1)
+         break;
 
       ret = wl_display_flush(display);
       if (ret < 0 && errno != EAGAIN)

@@ -552,8 +552,7 @@ event_loop(void)
       }
 
       if ((pollfds[0].revents | pollfds[1].revents) &
-          (POLLERR | POLLHUP | POLLNVAL))
-      {
+          (POLLERR | POLLHUP | POLLNVAL)) {
          wl_display_cancel_read(display.display);
          break;
       }
@@ -568,17 +567,19 @@ event_loop(void)
 
 
       if (pollfds[0].revents & POLLIN) {
-         wl_display_read_events(display.display);
-
-         /* wl_display_dispatch() will implicitly perform a read, which we
-          * don't want. Use the _pending() version instead.
-          */
-         ret = wl_display_dispatch_pending(display.display);
+         ret = wl_display_read_events(display.display);
          if (ret == -1)
             break;
       } else {
          wl_display_cancel_read(display.display);
       }
+
+      /* wl_display_dispatch() will implicitly perform a read, which we
+       * don't want. Use the _pending() version instead.
+       */
+      ret = wl_display_dispatch_pending(display.display);
+      if (ret == -1)
+         break;
 
       ret = wl_display_flush(display.display);
       if (ret < 0 && errno != EAGAIN)
