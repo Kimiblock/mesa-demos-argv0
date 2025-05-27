@@ -57,11 +57,24 @@ if not dep_gl.found()
   )
 endif
 
+if not get_option('egl').disabled()
+  # On some platforms, pkg-config isn't available, so fall back to
+  # manual searching for the library
+  dep_egl = dependency('egl', required: false)
+  if not dep_egl.found()
+    dep_egl = cc.find_library(
+      'EGL',
+      has_headers: 'EGL/egl.h',
+      required: get_option('egl')
+    )
+  endif
+else
+  dep_egl = dependency('', required : false)
+endif
 dep_epoll = dependency('epoll-shim', required : false)
 dep_gles1 = dependency('glesv1_cm', required : get_option('gles1'))
 dep_gles2 = dependency('glesv2', required : get_option('gles2'))
 dep_osmesa = dependency('osmesa', required : get_option('osmesa'))
-dep_egl = dependency('egl', required : get_option('egl'))
 dep_vulkan = dependency('vulkan', required : get_option('vulkan'))
 dep_png = dependency('libpng',
   required : get_option('png'),
