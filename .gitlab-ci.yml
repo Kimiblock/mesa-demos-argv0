@@ -27,7 +27,7 @@ workflow:
 
 # CONTAINERS
 
-# Debian 11 based x86 build image
+# Debian 12 based x86 build image
 x86_build:
   stage: container
   extends:
@@ -38,11 +38,12 @@ x86_build:
     FDO_REPO_SUFFIX: "debian/$CI_JOB_NAME"
     # No need to pull the whole repo to build the container image
     GIT_STRATEGY: none
-    # /!\ Bump the TAG when modifying the DEBS
-    FDO_DISTRIBUTION_TAG: &x86_build "2024-06-18-bookworm"
+    # /!\ Bump the TAG when modifying the FDO_DISTRIBUTION_PACKAGES
+    FDO_DISTRIBUTION_TAG: &x86_build "2025-05-27-android"
     FDO_DISTRIBUTION_PACKAGES: >-
       build-essential
       clang
+      curl
       python3-pip
       pkg-config
       ninja-build
@@ -50,6 +51,7 @@ x86_build:
       glslang-tools
       mingw-w64
       mingw-w64-tools
+      unzip
       wine
 
       freeglut3-dev
@@ -74,7 +76,12 @@ x86_build:
       libxkbcommon-dev
       libxkbcommon-x11-dev
       wayland-protocols
-    FDO_DISTRIBUTION_EXEC: pip3 install --break-system-packages meson==0.60.3
+    FDO_DISTRIBUTION_EXEC: |
+      pip3 install --break-system-packages meson==0.60.3
+      curl -L --retry 4 -f --retry-connrefused --retry-delay 30 -O https://dl.google.com/android/repository/android-ndk-r27c-linux.zip
+      unzip -q android-ndk-r27c-linux.zip -d /opt/
+      rm android-ndk-r27c-linux.zip
+      mv /opt/android-ndk-r27c /opt/android-ndk
 
 .use-x86_build:
   variables:
@@ -138,3 +145,33 @@ build-mingw:
       -Dvulkan=disabled
       -Dwayland=disabled
       -Dx11=disabled
+
+.build-android:
+  extends:
+    - .use-x86_build
+    - .build
+  variables:
+    EXTRA_OPTION: >
+      --cross-file=.gitlab-ci/${CROSS_FILE}
+      -Degl=enabled
+      -Dgl=disabled
+      -Dgles1=disabled
+      -Dgles2=disabled
+      -Dglut=disabled
+      -Dglvnd=disabled
+      -Dlibdrm=disabled
+      -Dosmesa=disabled
+      -Dpng=disabled
+      -Dvulkan=disabled
+      -Dwayland=disabled
+      -Dx11=disabled
+
+build-android-arm64:
+  extends: .build-android
+  variables:
+    CROSS_FILE: arm64-android
+
+build-android-x86_64:
+  extends: .build-android
+  variables:
+    CROSS_FILE: x86_64-android
