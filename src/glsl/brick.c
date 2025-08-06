@@ -12,10 +12,8 @@
 #include "glad/gl.h"
 #include "glut_wrap.h"
 #include "shaderutil.h"
+#include "data.h"
 
-
-static char *FragProgFile = DEMOS_DATA_DIR "CH06-brick.frag";
-static char *VertProgFile = DEMOS_DATA_DIR "CH06-brick.vert";
 
 /* program/shader objects */
 static GLuint fragShader;
@@ -142,8 +140,8 @@ Init(void)
    if (!ShadersSupported())
       exit(1);
 
-   vertShader = CompileShaderFile(GL_VERTEX_SHADER, VertProgFile);
-   fragShader = CompileShaderFile(GL_FRAGMENT_SHADER, FragProgFile);
+   vertShader = CompileShaderFile(GL_VERTEX_SHADER, data_file_path("CH06-brick.vert"));
+   fragShader = CompileShaderFile(GL_FRAGMENT_SHADER, data_file_path("CH06-brick.frag"));
    program = LinkShaders(vertShader, fragShader);
 
    glUseProgram(program);
@@ -166,22 +164,6 @@ Init(void)
    glColor3f(1, 0, 0);
 }
 
-
-static void
-ParseOptions(int argc, char *argv[])
-{
-   int i;
-   for (i = 1; i < argc; i++) {
-      if (strcmp(argv[i], "-fs") == 0) {
-         FragProgFile = argv[i+1];
-      }
-      else if (strcmp(argv[i], "-vs") == 0) {
-         VertProgFile = argv[i+1];
-      }
-   }
-}
-
-
 int
 main(int argc, char *argv[])
 {
@@ -194,7 +176,6 @@ main(int argc, char *argv[])
    glutKeyboardFunc(Key);
    glutSpecialFunc(SpecialKey);
    glutDisplayFunc(Redisplay);
-   ParseOptions(argc, argv);
    Init();
    glutMainLoop();
    gladLoaderUnloadGL();

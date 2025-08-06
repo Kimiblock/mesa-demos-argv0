@@ -13,12 +13,7 @@
 #include "glut_wrap.h"
 #include "shaderutil.h"
 #include "readtex.h"
-
-
-static char *FragProgFile = DEMOS_DATA_DIR "CH11-bumpmap.frag";
-static char *FragTexProgFile = DEMOS_DATA_DIR "CH11-bumpmaptex.frag";
-static char *VertProgFile = DEMOS_DATA_DIR "CH11-bumpmap.vert";
-static char *TextureFile = DEMOS_DATA_DIR "tile.png";
+#include "data.h"
 
 /* program/shader objects */
 static GLuint fragShader;
@@ -255,8 +250,8 @@ Init(void)
    if (!ShadersSupported())
       exit(1);
 
-   vertShader = CompileShaderFile(GL_VERTEX_SHADER, VertProgFile);
-   fragShader = CompileShaderFile(GL_FRAGMENT_SHADER, FragProgFile);
+   vertShader = CompileShaderFile(GL_VERTEX_SHADER, data_file_path("CH11-bumpmap.vert"));
+   fragShader = CompileShaderFile(GL_FRAGMENT_SHADER, data_file_path("CH11-bumpmap.frag"));
    program = LinkShaders(vertShader, fragShader);
 
    glUseProgram(program);
@@ -285,7 +280,7 @@ Init(void)
    /*
     * As above, but fragment shader also uses a texture map.
     */
-   fragTexShader = CompileShaderFile(GL_FRAGMENT_SHADER, FragTexProgFile);
+   fragTexShader = CompileShaderFile(GL_FRAGMENT_SHADER, data_file_path("CH11-bumpmaptex.frag"));
    texProgram = LinkShaders(vertShader, fragTexShader);
    glUseProgram(texProgram);
    assert(glIsProgram(texProgram));
@@ -298,7 +293,7 @@ Init(void)
     */
    glGenTextures(1, &Texture);
    glBindTexture(GL_TEXTURE_2D, Texture);
-   LoadRGBMipmaps(TextureFile, GL_RGB);
+   LoadRGBMipmaps(data_file_path("tile.png"), GL_RGB);
 
 
    glClearColor(0.4f, 0.4f, 0.8f, 0.0f);
@@ -306,24 +301,6 @@ Init(void)
    glEnable(GL_DEPTH_TEST);
 
    glColor3f(1, 0, 0);
-}
-
-
-static void
-ParseOptions(int argc, char *argv[])
-{
-   int i;
-   for (i = 1; i < argc; i++) {
-      if (strcmp(argv[i], "-fs") == 0) {
-         FragProgFile = argv[++i];
-      }
-      else if (strcmp(argv[i], "-vs") == 0) {
-         VertProgFile = argv[++i];
-      }
-      else if (strcmp(argv[i], "-t") == 0) {
-         TextureFile = argv[++i];
-      }
-   }
 }
 
 
@@ -339,7 +316,6 @@ main(int argc, char *argv[])
    glutKeyboardFunc(Key);
    glutSpecialFunc(SpecialKey);
    glutDisplayFunc(Redisplay);
-   ParseOptions(argc, argv);
    Init();
    glutMainLoop();
    gladLoaderUnloadGL();
