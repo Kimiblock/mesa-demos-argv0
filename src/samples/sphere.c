@@ -30,12 +30,11 @@
 #include <stdlib.h>
 #include "glut_wrap.h"
 #include "readtex.h"
+#include "data.h"
 
 
 GLenum doubleBuffer;
 int W = 400, H = 400;
-
-char *imageFileName = DEMOS_DATA_DIR "reflect.png";
 
 float *minFilter, *magFilter, *sWrapMode, *tWrapMode;
 float decal[] = {GL_DECAL};
@@ -662,6 +661,7 @@ static void Init(void)
 
    SetDefaultSettings();
 
+   const char *imageFileName = data_file_path_static_buf("reflect.png");
    image = LoadRGBImage(imageFileName, &w, &h, &format);
    if (!image) {
       printf("Error: couldn't load %s\n", imageFileName);
@@ -925,13 +925,6 @@ static GLenum Args(int argc, char **argv)
          doubleBuffer = GL_FALSE;
       } else if (strcmp(argv[i], "-db") == 0) {
          doubleBuffer = GL_TRUE;
-      } else if (strcmp(argv[i], "-f") == 0) {
-         if (i+1 >= argc || argv[i+1][0] == '-') {
-            printf("-f (No file name).\n");
-            return GL_FALSE;
-         } else {
-            imageFileName = argv[++i];
-         }
       } else {
          printf("%s (Bad option).\n", argv[i]);
          return GL_FALSE;
@@ -947,11 +940,6 @@ int main(int argc, char **argv)
    glutInit(&argc, argv);
 
    if (Args(argc, argv) == GL_FALSE) {
-      exit(1);
-   }
-
-   if (imageFileName == 0) {
-      printf("No image file.\n");
       exit(1);
    }
 
