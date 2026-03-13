@@ -20,6 +20,7 @@
 #include "glinfo_common.h"
 #include "glad/egl.h"
 #include "glad/gl.h"
+#include "uuid.h"
 
 #define MAX_CONFIGS 1000
 #define MAX_MODES 1000
@@ -95,7 +96,19 @@ static const struct platform platforms[] = {
       .human_name = "ANGLE",
       .platform_enum = EGL_PLATFORM_ANGLE_ANGLE,
    },
+
+   /* The last platform, Device, is specially handled in doExtPlatformBase().
+    * Leave the names[] array empty to have normal code skip over it.
+    */
+   {
+      .names = { /* "EGL_EXT_platform_device" */ },
+      .short_name = "device",
+      .human_name = "Device",
+      .platform_enum = EGL_PLATFORM_DEVICE_EXT,
+   }
 };
+
+#define DEVICE_PLATFORM (ELEMENTS(platforms) - 1)
 
 struct eglconfig_info {
    EGLint id;
@@ -128,6 +141,7 @@ struct options {
    InfoMode mode;
    EGLBoolean single_line;
    EGLBoolean limits;
+   EGLBoolean explicit_device;
 };
 
 /**
@@ -336,17 +350,19 @@ PrintDisplayExtensions(EGLDisplay d, struct options opts)
 
 
 static const char *
-PrintDeviceExtensions(EGLDeviceEXT d, EGLBoolean single_line)
+PrintDeviceExtensions(EGLDeviceEXT d, struct options opts)
 {
    const char *extensions;
-
-   puts("EGL device extensions string:");
 
    extensions = eglQueryDeviceStringEXT(d, EGL_EXTENSIONS);
    if (!extensions)
       return NULL;
 
-   print_extension_list(extensions, single_line);
+   if (opts.mode != Brief) {
+      puts("EGL device extensions string:");
+      print_extension_list(extensions, opts.single_line);
+   }
+
    return extensions;
 }
 
@@ -621,11 +637,46 @@ doOneDevice(EGLDeviceEXT d, int i, struct options opts)
 
    printf("Device #%d:\n\n", i);
 
-   if (opts.mode != Brief)
-      PrintDeviceExtensions(d, opts.single_line);
+   const char *extensions = PrintDeviceExtensions(d, opts);
 
-   return doOneDisplay(eglGetPlatformDisplayEXT(EGL_PLATFORM_DEVICE_EXT, d, NULL),
-                       "Platform Device", opts);
+   if (strstr(extensions, "EGL_EXT_device_query_name")) {
+      const char *vendor = eglQueryDeviceStringEXT(d, EGL_VENDOR);
+      printf("EGL device vendor: %s\n", vendor ? vendor : "(null)");
+
+      const char *device_name = eglQueryDeviceStringEXT(d, EGL_RENDERER_EXT);
+      printf("EGL device name: %s\n", device_name ? device_name : "(null)");
+   }
+
+   if (strstr(extensions, "EGL_EXT_device_persistent_id")) {
+      char device_uuid[16] = {0};
+      char driver_uuid[16] = {0};
+      char uuid_string[UUID_STRING_LENGTH] = {0};
+
+      int returned_size = 0;
+
+      /* workaround for GLAD not loading the function */
+      eglQueryDeviceBinaryEXT = (PFNEGLQUERYDEVICEBINARYEXTPROC)
+         eglGetProcAddress("eglQueryDeviceBinaryEXT");
+
+      eglQueryDeviceBinaryEXT(d, EGL_DEVICE_UUID_EXT, 16, device_uuid,
+                              &returned_size);
+      eglQueryDeviceBinaryEXT(d, EGL_DRIVER_UUID_EXT, 16, driver_uuid,
+                              &returned_size);
+
+      uuid_to_string(device_uuid, sizeof(uuid_string), uuid_string);
+      printf("EGL device UUID: %s\n", uuid_string);
+
+      uuid_to_string(driver_uuid, sizeof(uuid_string), uuid_string);
+      printf("EGL driver UUID: %s\n", uuid_string);
+
+      printf("\n");
+   }
+
+   /* The EXT version is used here for EGL 1.4 compatibility */
+   EGLDisplay disp = eglGetPlatformDisplayEXT(EGL_PLATFORM_DEVICE_EXT,
+                                              d,
+                                              NULL);
+   return doOneDisplay(disp, "Platform Device", opts);
 }
 
 
@@ -667,7 +718,8 @@ usage(void)
    printf("Usage: eglinfo [-h] [-B] [-s] [-v]");
    printf(" [-l]");
    printf(" [-a <api>]");
-   printf(" [-p <platform>]\n");
+   printf(" [-p <platform>]");
+   printf(" [-e]\n");
 
    /*
     * Detailed portion of the help message
@@ -692,6 +744,9 @@ usage(void)
       printf("%s, ", platforms[i].short_name);
    }
    printf("%s)\n", platforms[ELEMENTS(platforms) - 1].short_name);
+
+   printf("\t -e \t Print information of a specific device on each platform,\n");
+   printf("\t    \t if supported.\n");
 }
 
 static void
@@ -702,6 +757,7 @@ parse_args(int argc, char *argv[], struct options *opts)
    opts->mode = Normal;
    opts->single_line = 0;
    opts->limits = 0;
+   opts->explicit_device = 0;
 
    if (argc <= 1)
       return;
@@ -767,6 +823,10 @@ parse_args(int argc, char *argv[], struct options *opts)
          opts->mode = Verbose;
       }
 
+      else if (strcmp(argv[i], "-e") == 0) {
+         opts->explicit_device = 1;
+      }
+
       /* unknown */
       else {
          printf("Unknown option: %s\n", argv[i]);
@@ -788,9 +848,6 @@ doExtExplicitDevice(struct options opts, const char *clientext)
    EGLDeviceEXT *devices;
    EGLint max_devices, num_devices;
 
-   if (opts.platform != ALL)
-      return 0;
-
    if (!eglQueryDevicesEXT(0, NULL, &max_devices)) {
       printf("eglinfo: queryDevices failed\n");
       return 1;
@@ -806,6 +863,11 @@ doExtExplicitDevice(struct options opts, const char *clientext)
       num_devices = 0;
 
    for (int i = 0; i < ELEMENTS(platforms); i++) {
+      if (opts.platform != ALL && i != opts.platform)
+         continue;
+
+      bool platform_supported = 0;
+
       for (int j = 0; j < ELEMENTS(platforms[i].names); j++) {
          const char *name = platforms[i].names[j];
 
@@ -815,24 +877,35 @@ doExtExplicitDevice(struct options opts, const char *clientext)
          if (!strstr(clientext, name))
             break;
 
-         for (int k = 0; k < num_devices; k++) {
-            const EGLint attrib_list[] = {
-               EGL_DEVICE_EXT, (EGLAttrib) devices[k],
-               EGL_NONE
-            };
-            char description[64];
+         platform_supported = true;
+         break;
+      }
 
-            snprintf(description, 64, "Device %d on %s",
-                     k, platforms[i].human_name);
+      if (!platform_supported)
+         break;
 
-            EGLDisplay d = eglGetPlatformDisplayEXT(platforms[i].platform_enum,
-                                                    EGL_DEFAULT_DISPLAY,
-                                                    attrib_list);
-            if (!d)
-               break;
+      for (int k = 0; k < num_devices; k++) {
+         const EGLAttrib attrib_list[] = {
+            EGL_DEVICE_EXT, (EGLAttrib) devices[k],
+            EGL_NONE
+         };
+         char description[64];
 
-            ret += doOneDisplay(d, description, opts);
-         }
+         snprintf(description, 64, "Device %d on %s",
+                  k, platforms[i].human_name);
+
+         /* non-EXT version of eglGetPlatformDisplay() is used here
+          * deliberately. The EXT version receives attribs in EGLint[]
+          * which will truncate EGLDeviceEXT (a void* pointer) on
+          * 64-bit platforms
+          */
+         EGLDisplay d = eglGetPlatformDisplay(platforms[i].platform_enum,
+                                              EGL_DEFAULT_DISPLAY,
+                                              attrib_list);
+         if (!d)
+            continue;
+
+         ret += doOneDisplay(d, description, opts);
       }
    }
 
@@ -858,6 +931,7 @@ doExtPlatformBase(struct options opts, const char *clientext)
             break;
 
          if (strstr(clientext, name)) {
+            /* The EXT version is used here for EGL 1.4 compatibility */
             EGLDisplay d = eglGetPlatformDisplayEXT(platforms[i].platform_enum,
                                                     EGL_DEFAULT_DISPLAY,
                                                     NULL);
@@ -868,13 +942,16 @@ doExtPlatformBase(struct options opts, const char *clientext)
       }
    }
 
-   if (!found_platform_ext)
-      return -1;
-
    if (strstr(clientext, "EGL_EXT_device_enumeration") &&
        strstr(clientext, "EGL_EXT_platform_device") &&
-       opts.platform == ALL)
+       (opts.platform == ALL || opts.platform == DEVICE_PLATFORM))
+   {
       ret += doDevices("Device platform", opts);
+      found_platform_ext = true;
+   }
+
+   if (!found_platform_ext)
+      return -1;
 
    return ret;
 }
@@ -897,14 +974,14 @@ main(int argc, char *argv[])
       clientext = eglQueryString(EGL_NO_DISPLAY, EGL_EXTENSIONS);
    }
 
-   if (strstr(clientext, "EGL_EXT_explicit_device")) {
-      ret += doExtExplicitDevice(opts, clientext);
-   }
-
    int platform_base_ret;
    if (strstr(clientext, "EGL_EXT_platform_base") &&
        (platform_base_ret = doExtPlatformBase(opts, clientext)) >= 0) {
       ret += platform_base_ret;
+
+      if (opts.explicit_device && strstr(clientext, "EGL_EXT_explicit_device")) {
+         ret += doExtExplicitDevice(opts, clientext);
+      }
    } else {
       ret = doOneDisplay(eglGetDisplay(EGL_DEFAULT_DISPLAY), "Default display", opts);
    }

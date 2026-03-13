@@ -3,7 +3,7 @@
 
 inc_util = include_directories('.')
 
-files_libutil = files('glinfo_common.c', 'matrix.c', 'trackball.c')
+files_libutil = files('glinfo_common.c', 'matrix.c', 'trackball.c', 'uuid.c')
 
 if dep_glu.found()
   files_libutil += files('showbuffer.c')
