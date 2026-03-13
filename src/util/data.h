@@ -21,7 +21,7 @@
 
 
 
-static inline char * data_file_path(char *path, size_t len, const char *filename)
+static inline void data_file_path(char *path, size_t len, const char *filename)
 {
     const char *data_dir = getenv("DEMOS_DATA_DIR");
 
@@ -32,8 +32,6 @@ static inline char * data_file_path(char *path, size_t len, const char *filename
         perror("snprintf failed");
         abort();
     }
-
-    return path;
 }
 
 static inline char *
@@ -41,7 +39,9 @@ data_file_path_static_buf(const char *filename)
 {
     static char path[PATH_MAX];
 
-    return data_file_path(path, sizeof(path), filename);
+    data_file_path(path, sizeof(path), filename);
+
+    return path;
 }
 
 #endif /* DATA_H */
