@@ -336,6 +336,9 @@ init_window(const char *title, int width, int height, bool fullscreen)
 
    decor_context = libdecor_new(display,
                                 &libdecor_interface);
+#ifdef HAVE_LIBDECOR_FRAME_SET_CURSOR
+   libdecor_set_handle_application_cursor(decor_context, true);
+#endif
    frame = libdecor_decorate(decor_context,
                              surface,
                              &frame_interface,

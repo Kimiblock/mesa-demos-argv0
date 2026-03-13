@@ -440,6 +440,9 @@ init_window(struct eglut_window *win, const char *title,
 
    window.decor_context = libdecor_new(display.display,
                                        &libdecor_interface);
+#ifdef HAVE_LIBDECOR_FRAME_SET_CURSOR
+   libdecor_set_handle_application_cursor(window.decor_context, true);
+#endif
    window.frame = libdecor_decorate(window.decor_context,
                                     window.surface,
                                     &frame_interface,
