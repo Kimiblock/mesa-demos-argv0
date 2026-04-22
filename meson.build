@@ -89,6 +89,7 @@ if not dep_glu.found() and host_machine.system() != 'darwin'
     _glu_name,
     has_headers: 'GL/glu.h',
     required: dep_gl.found() and dep_x11.found(),
+    disabler: true,
   )
 endif
 
@@ -119,7 +120,7 @@ if not get_option('glut').disabled()
     dep_glut = dependency('glut')
   endif
 else
-  dep_glut = dependency('', required: false)
+  dep_glut = null_dep
 endif
 
 if dep_glut.found() and (dep_glut.type_name() == 'internal' or
