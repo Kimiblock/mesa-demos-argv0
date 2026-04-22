@@ -27,6 +27,8 @@ struct display {
    struct wl_compositor *compositor;
    uint32_t mask;
 
+   struct libdecor *decor_context;
+
    struct {
       struct wl_keyboard *keyboard;
       struct xkb_state *xkb_state;
@@ -42,7 +44,6 @@ struct display {
 
 struct window {
    struct wl_surface *surface;
-   struct libdecor *decor_context;
    struct libdecor_frame *frame;
    bool open;
    bool opaque;
@@ -301,6 +302,18 @@ wayland_roundtrip(struct wl_display *display)
 }
 
 static void
+libdecor_error(struct libdecor *context,
+               enum libdecor_error error,
+               const char *message)
+{
+   printf("EGLUT: libdecor error %d due to %s\n", error, message);
+}
+
+static struct libdecor_interface libdecor_interface = {
+   .error = libdecor_error,
+};
+
+static void
 init_display(void)
 {
    struct wl_registry *registry;
@@ -319,11 +332,15 @@ init_display(void)
 
    _eglut->surface_type = EGL_WINDOW_BIT;
    _eglut->redisplay = 1;
+
+   display.decor_context = libdecor_new(display.display,
+					&libdecor_interface);
 }
 
 static void
 fini_display(void)
 {
+   libdecor_unref(display.decor_context);
    if (display.seat.keyboard)
       wl_keyboard_destroy(display.seat.keyboard);
 
@@ -333,19 +350,8 @@ fini_display(void)
    wl_display_flush(_eglut->native_dpy);
    wl_display_disconnect(_eglut->native_dpy);
    _eglut->native_dpy = NULL;
+   fprintf(stderr, ":::: %s:%d %s() - ~\n", __FILE__, __LINE__, __func__);
 }
-
-static void
-libdecor_error(struct libdecor *context,
-               enum libdecor_error error,
-               const char *message)
-{
-   printf("EGLUT: libdecor error %d due to %s\n", error, message);
-}
-
-static struct libdecor_interface libdecor_interface = {
-   .error = libdecor_error,
-};
 
 static void
 frame_configure(struct libdecor_frame *frame,
@@ -393,12 +399,6 @@ frame_close(struct libdecor_frame *frame, void *user_data)
    struct eglut_window *win = user_data;
    eglutDestroyWindow(win->index);
 
-   // FIXME: eglut does not terminate when all windows are closed.
-   // eglut_x11 dies due to "X connection to $DISPLAY broken".
-   // Since wl_display works fine with all windows closed, terminate ourselves.
-   eglTerminate(_eglut->dpy);
-   fini_display();
-
    window.open = false;
 }
 
@@ -438,9 +438,7 @@ init_window(struct eglut_window *win, const char *title,
    win->native.width = w;
    win->native.height = h;
 
-   window.decor_context = libdecor_new(display.display,
-                                       &libdecor_interface);
-   window.frame = libdecor_decorate(window.decor_context,
+   window.frame = libdecor_decorate(display.decor_context,
                                     window.surface,
                                     &frame_interface,
                                     win);
@@ -451,15 +449,15 @@ init_window(struct eglut_window *win, const char *title,
    libdecor_frame_map(window.frame);
 
    libdecor_frame_set_min_content_size(window.frame, 1, 1);
+
+   window.open = true;
 }
 
 static void
 fini_window(struct eglut_window *win)
 {
    wl_egl_window_destroy(win->native.u.window);
-
-   if (window.decor_context)
-      libdecor_unref(window.decor_context);
+   libdecor_frame_unref(window.frame);
 }
 
 static void
@@ -492,17 +490,13 @@ event_loop(void)
    int ret;
 
    while (!window.configured) {
-      if (libdecor_dispatch(window.decor_context, 0) < 0)
+      if (libdecor_dispatch(display.decor_context, 0) < 0)
          return;
    }
 
    struct pollfd pollfds[] = {
       {
-         .fd = wl_display_get_fd(display.display),
-         .events = POLLIN,
-      },
-      {
-         .fd = libdecor_get_fd(window.decor_context),
+         .fd = libdecor_get_fd(display.decor_context),
          .events = POLLIN,
       }, {
          .fd = display.seat.key_repeat_fd,
@@ -510,7 +504,7 @@ event_loop(void)
       },
    };
 
-   while (_eglut->native_dpy != NULL) {
+   while (window.open) {
       /* If we need to flush but can't, don't do anything at all which could
        * push further events into the socket. */
       if (!(pollfds[0].events & POLLOUT)) {
@@ -533,11 +527,11 @@ event_loop(void)
       else
          pollfds[0].events &= ~POLLOUT; /* successfully flushed */
 
-      unsigned poll_count = 2 + (display.seat.rate > 0);
+      unsigned poll_count = 1 + (display.seat.rate > 0);
       if (poll(pollfds, poll_count, -1) == -1)
          break;
 
-      if ((pollfds[0].revents | pollfds[1].revents) &
+      if ((pollfds[0].revents) &
           (POLLERR | POLLHUP | POLLNVAL))
          break;
 
@@ -548,8 +542,8 @@ event_loop(void)
       }
 
       if (pollfds[0].revents & POLLIN) {
-         ret = wl_display_dispatch(display.display);
-         if (ret == -1)
+         ret = libdecor_dispatch(display.decor_context, 0);
+         if (ret < 0)
             break;
       }
 
@@ -562,13 +556,6 @@ event_loop(void)
          pollfds[0].events &= ~POLLOUT; /* successfully flushed */
 
       if (pollfds[1].revents & POLLIN) {
-         if (window.open && libdecor_dispatch(window.decor_context, 0) < 0) {
-            ret = 1;
-            break;
-         }
-      }
-
-      if (pollfds[2].revents & POLLIN) {
          uint64_t repeats;
          if (read(display.seat.key_repeat_fd, &repeats, sizeof(repeats)) == 8) {
             for (uint64_t i = 0; i < repeats; i++)
@@ -576,6 +563,9 @@ event_loop(void)
          }
       }
    }
+
+   eglTerminate(_eglut->dpy);
+   fini_display();
 }
 
 struct eglut_wsi_interface
