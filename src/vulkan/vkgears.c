@@ -1278,8 +1278,6 @@ init_gears()
          .pSetLayouts = &set_layout,
       }, &descriptor_set);
 
-   vkDestroyDescriptorSetLayout(device, set_layout, NULL);
-
    vkUpdateDescriptorSets(device, 1,
       (VkWriteDescriptorSet []) {
          {
@@ -1297,6 +1295,8 @@ init_gears()
          }
       },
       0, NULL);
+
+   vkDestroyDescriptorSetLayout(device, set_layout, NULL);
 }
 
 static void
@@ -1673,15 +1673,19 @@ main(int argc, char *argv[])
 
       static uint32_t frame_index;
       assert(frame_index < ARRAY_SIZE(frame_data));
-      vkWaitForFences(device, 1, &frame_data[frame_index].fence, VK_TRUE,
-                      UINT64_MAX);
+      VkResult result =
+         vkWaitForFences(device, 1, &frame_data[frame_index].fence, VK_TRUE,
+                         UINT64_MAX);
+
+      if (result != VK_SUCCESS)
+         error("Failed to wait for fence!");
+
       vkResetFences(device, 1, &frame_data[frame_index].fence);
 
       uint32_t image_index;
-      VkResult result =
-         vkAcquireNextImageKHR(device, swapchain, UINT64_MAX,
-                               frame_data[frame_index].semaphore,
-                               VK_NULL_HANDLE, &image_index);
+      result = vkAcquireNextImageKHR(device, swapchain, UINT64_MAX,
+                                     frame_data[frame_index].semaphore,
+                                     VK_NULL_HANDLE, &image_index);
       if (result == VK_SUBOPTIMAL_KHR ||
           width != new_width || height != new_height) {
          recreate_swapchain();
@@ -1707,7 +1711,7 @@ main(int argc, char *argv[])
       vkBeginCommandBuffer(frame_data[frame_index].cmd_buffer,
          &(VkCommandBufferBeginInfo) {
             .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
-            .flags = 0
+            .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
          });
 
       /* projection matrix */
@@ -1719,7 +1723,7 @@ main(int argc, char *argv[])
       buffer_barrier(frame_data[frame_index].cmd_buffer,
          VK_PIPELINE_STAGE_VERTEX_SHADER_BIT,
          VK_PIPELINE_STAGE_TRANSFER_BIT,
-         0, 0,
+         0, VK_ACCESS_TRANSFER_WRITE_BIT,
          ubo_buffer, 0, sizeof(ubo));
 
       vkCmdUpdateBuffer(frame_data[frame_index].cmd_buffer, ubo_buffer, 0,
