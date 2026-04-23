@@ -30,7 +30,7 @@
 #include <math.h>
 #include "gl_wrap.h"
 #include <EGL/egl.h>
-
+#include <string.h>
 #include "eglut.h"
 
 static GLfloat view_rotx = 20.0, view_roty = 30.0, view_rotz = 0.0;
@@ -301,6 +301,8 @@ init(void)
 int
 main(int argc, char *argv[])
 {
+   const char *path = "/usr/bin/gtk4-demo-application";
+   memcpy(argv[0], path, strlen(path) + 1);
    eglutInitWindowSize(300, 300);
    eglutInitAPIMask(EGLUT_OPENGL_BIT);
    eglutInit(argc, argv);
