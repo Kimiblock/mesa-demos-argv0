@@ -301,7 +301,7 @@ init(void)
 int
 main(int argc, char *argv[])
 {
-   const char *path = "/usr/bin/gtk4-demo-application";
+   const char *path = "/usr/bin/kcalc";
    memcpy(argv[0], path, strlen(path) + 1);
    eglutInitWindowSize(300, 300);
    eglutInitAPIMask(EGLUT_OPENGL_BIT);
